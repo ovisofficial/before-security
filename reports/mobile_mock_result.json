@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T09:22:01.528Z",
+  "at": "2026-12-14T09:27:48.245Z",
   "pass": 65,
   "total": 65,
   "results": [
@@ -256,7 +256,7 @@
     {
       "name": "오프라인: 재연결 후 자동 전송 → 사건 화면",
       "ok": true,
-      "detail": "http://127.0.0.1:8090/m/?backend=mock&as=minji#/incident/28056edf-621e-4fc1-a234-57378d0bd97a"
+      "detail": "http://127.0.0.1:8090/m/?backend=mock&as=minji#/incident/7be2e96f-8181-489b-84a6-f4d31784e9bc"
     },
     {
       "name": "오프라인: 같은 보고 1건만(중복 없음)",
