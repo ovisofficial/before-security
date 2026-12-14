@@ -179,7 +179,7 @@ html.is-redirecting body { visibility: hidden; }
 .fact { grid-row: span 2; }
 .fact > p + p { margin-top: var(--sp-2); }
 .fact .source + p { margin-top: var(--sp-4); }
-.figure--sm { font-size: clamp(30px, 3.4vw, var(--fs-48)); margin: var(--sp-2) 0 var(--sp-3); color: var(--night-text); }
+.figure--sm { font-size: clamp(28px, 3vw, 44px); margin: var(--sp-2) 0 var(--sp-3); color: var(--night-text); white-space: nowrap; }
 .note p:last-child { color: var(--night-text); }
 .label {
   display: inline-flex; align-items: center; gap: 6px;
@@ -195,7 +195,7 @@ html.is-redirecting body { visibility: hidden; }
 /* ---------- 전환: 어둠 → 명료함 ---------- */
 .turn {
   padding: clamp(120px, 16vw, 220px) 0 clamp(96px, 12vw, 160px);
-  background: linear-gradient(to bottom, var(--night) 0, var(--paper) 46%);
+  background: linear-gradient(to bottom, var(--night) 0, var(--night) 8%, var(--paper) 42%);
   text-align: center;
 }
 .turn__inner { display: flex; flex-direction: column; align-items: center; }
@@ -368,7 +368,8 @@ html.js .shot__img.is-loaded { opacity: 1; }
 .site-footer__nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
 .site-footer__h { font-size: var(--fs-12); font-weight: var(--fw-semibold); letter-spacing: .06em; color: var(--night-muted); margin-bottom: var(--sp-3); }
 .site-footer__nav ul { list-style: none; padding: 0; display: grid; gap: 2px; }
-.site-footer__fine { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--night-line); font-size: var(--fs-14); color: var(--night-muted); }
+.site-footer__fine { margin-top: var(--sp-7); font-size: var(--fs-14); color: var(--night-muted); }
+.site-footer__fine p { padding-top: var(--sp-5); border-top: 1px solid var(--night-line); }
 
 /* ---------- 등장 모션(정보 순서를 돕는 정도만) ---------- */
 html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--reveal-dur) var(--ease), transform var(--reveal-dur) var(--ease); }
