@@ -267,9 +267,8 @@ function renderShell() {
     shell.user);
   shell.nav = h('nav', { class: 'rail', 'aria-label': '주 메뉴' });
   shell.main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
-  const banners = [];
-  if (MODE === 'mock') banners.push(ui.banner('mock'));
-  shell.root = h('div', { class: 'cmd-shell' }, banners, shell.top, h('div', { class: 'cmd-body' }, shell.nav, shell.main));
+  // 백업 시연 모드 안내는 상단 바의 공용 연결 표시가 같은 문구로 보여 준다(같은 말을 두 번 크게 쓰지 않음)
+  shell.root = h('div', { class: 'cmd-shell' }, shell.top, h('div', { class: 'cmd-body' }, shell.nav, shell.main));
   app.replaceChildren(shell.root);
   // 건너뛰기 링크는 해시 라우팅을 건드리지 않고 본문으로 포커스만 옮긴다
   document.querySelector('.skip-link')?.addEventListener('click', e => { e.preventDefault(); shell.main.focus(); });

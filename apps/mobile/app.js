@@ -94,10 +94,11 @@ const nameOf = id => (id && S.names.get(id)) || (id && id === S.uid ? '나' : ''
 function setFlow(on) { els.app.classList.toggle('is-flow', !!on); els.tabs.hidden = !!on || !S.org; }
 function dock(...children) { replace(els.dock, ...children); }
 function actionBar(...children) { return h('div', { class: 'action-bar' }, ...children); }
-function flowBar({ back, backLabel = '이전 단계로', close = true, step }) {
+function flowBar({ back, backLabel = '이전 단계로', close = true, step, training }) {
   return h('div', { class: 'm-flowbar' },
     back ? h('a', { class: 'btn btn--quiet btn--icon', href: back, 'aria-label': backLabel }, icon('chevron-right', { className: 'm-flip' })) : null,
     step ? h('span', { class: 'm-steps', text: `검토하기 · ${step} / 3` }) : null,
+    !step && training ? ui.trainingBadge() : null,
     step ? h('span', { class: 'm-progress', 'aria-hidden': 'true' }, [1, 2, 3].map(i => h('span', { class: i <= step ? 'is-on' : null }))) : h('span', { class: 'spacer' }),
     close ? h('a', { class: 'btn btn--quiet btn--icon', href: '#/today', 'aria-label': '검토 닫기', onclick: () => saveDraft(null) }, icon('x')) : null);
 }
@@ -561,8 +562,7 @@ async function viewResult(view) {
       h('p', { class: 'm-muted', text: `규칙 엔진 ${a.engine_version || engine.ENGINE_VERSION || ''} · 이 기기 안에서 계산했고 외부로 보내지 않았어요. 최종 보안 판정이 아니에요.` })));
 
   replace(els.main,
-    flowBar({ back: null }),
-    d.training ? h('p', null, ui.trainingBadge()) : null,
+    flowBar({ back: null, training: d.training }),
     h('section', { class: 'm-verdict', 'aria-live': 'polite' },
       h('div', { class: 'm-verdict__level' }, ui.levelBadge(a.level)),
       h('h1', { text: a.meaning || '확인이 더 필요해요' })),
@@ -637,8 +637,7 @@ async function viewExposure(view) {
       mine.length > top.length ? h('p', { class: 'm-muted', text: `그 밖에 ${mine.length - top.length}개는 보고한 뒤 사건 화면에서 볼 수 있어요.` }) : null);
   }
   replace(els.main,
-    flowBar({ back: null }),
-    d.training ? h('p', null, ui.trainingBadge()) : null,
+    flowBar({ back: null, training: d.training }),
     h('h1', { text: '혹시 이미 알려 주거나 입력한 정보가 있나요?' }),
     h('p', { class: 'm-muted', text: '해당하는 것을 모두 골라 주세요. 값은 적지 않고 종류만 골라요.' }),
     prefilled ? h('p', { class: 'm-hint' }, icon('help-circle', { size: 'sm' }), h('span', { text: '훈련 시나리오의 상황에 맞춰 미리 골라 뒀어요. 바꿔 보면 아래 계획이 달라져요.' })) : null,
@@ -751,8 +750,11 @@ async function viewIncident(view, id) {
     const justVerified = !!(prev && fromRealtime && inc.status === 'verified' && prev.status !== 'verified');
     prev = { status: inc.status, empCount: empTasks.length };
     keepFocus(els.main, () => draw({ arrived }));
-    if (arrived) { ui.toast('보안팀이 대응 계획을 보냈어요', { tone: 'active' }); ui.haptic(30); }
-    if (justVerified) ui.announce('보안팀이 검증을 마쳤어요');
+    const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bring = sel => { const n = els.main.querySelector(sel); if (n && !typing) n.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); };
+    if (arrived) { ui.toast('보안팀이 대응 계획을 보냈어요', { tone: 'active' }); ui.haptic(30); bring('#tasks'); }
+    if (justVerified) { ui.announce('보안팀이 검증을 마쳤어요'); bring('.m-relief'); }
   }
 
   function draw({ arrived } = {}) {

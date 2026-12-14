@@ -24,7 +24,11 @@ function check(name, ok, detail = '') {
   return !!ok;
 }
 async function step(name, fn) {
-  try { const r = await fn(); return check(name, r !== false, typeof r === 'string' ? r : ''); }
+  try {
+    const r = await fn();
+    if (r && typeof r === 'object') return check(name, !!r.ok, r.detail || '');
+    return check(name, r !== false && r != null, typeof r === 'string' ? r : '');
+  }
   catch (e) { return check(name, false, String(e && e.message || e).split('\n')[0].slice(0, 300)); }
 }
 
@@ -194,7 +198,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
         && expo.cert === 'suspected' && /6/.test(expo.dash)
         && harm.cert === 'potential' && /^1(px)?,? /.test(harm.dash)
         && req && (req.dash === 'none' || req.dash === '');
-      return ok ? `노드 ${g.length}개` : `노드: ${JSON.stringify(g.slice(0, 12))}`;
+      return { ok, detail: ok ? `노드 ${g.length}개` : `노드: ${JSON.stringify(g.slice(0, 12))}` };
     });
     await step('관계망: 노드 선택 → 근거·관련 조치 패널, 목록 전환', async () => {
       const first = admin.locator('.graph-canvas [data-node-id]').first();
@@ -208,11 +212,11 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     await step('관계망 범례: 실선·점선·점 설명', async () => { const t = await admin.textContent('.legend'); return t.includes('실선') && t.includes('점선') && t.includes('가능성'); });
 
     /* ---------- 7. 대응 계획(엔진 제안) · 키보드로 보내기 ---------- */
-    await step('계획 제안: 담당별 묶음 + 우선순위 1·2 미리 선택', async () => {
+    await step('계획 제안: 담당별 묶음 + 우선순위 1(지금 바로)만 미리 선택', async () => {
       const groups = await admin.locator('.plan-group').count();
       const items = await admin.locator('.plan-item').count();
       const checked = await admin.locator('.plan-item__check:checked').count();
-      return groups === 2 && items >= 3 && checked >= 1 && checked <= items ? `제안 ${items}개 · 선택 ${checked}개` : false;
+      return { ok: groups === 2 && items >= 3 && checked >= 1 && checked < items, detail: `제안 ${items}개 · 선택 ${checked}개` };
     });
     await step('직접 조치 추가: http 주소 거절, https 허용', async () => {
       await admin.click('#btn-add-custom');
@@ -245,7 +249,8 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     });
     await step('관계망: 계획 후 조치(task) 노드 표시', async () => {
       const g = await graphInfo();
-      return g.some(n => /task/i.test(n.type + n.id)) ? `노드 ${g.length}개` : JSON.stringify(g.map(x => x.type || x.id));
+      const ok = g.some(n => /task/i.test(n.type + n.id));
+      return { ok, detail: ok ? `노드 ${g.length}개` : JSON.stringify(g.map(x => x.type || x.id)) };
     });
     await shot(admin, 'detail-plan');
 
@@ -269,8 +274,9 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     }, reported.inc);
     await step('직원 조치 보고 → Command 실시간 반영(직원 조치 보고 단계)', async () => {
       await admin.waitForFunction(() => /직원 조치 보고/.test(document.querySelector('.det-head')?.textContent || ''), null, { timeout: 6000 });
-      const t = await admin.textContent('#sec-tasks ~ *, .tasks');
-      return empDone > 0 && t.includes('했다고 보고함') && t.includes('비밀번호 바꿨어요') ? `직원 과제 ${empDone}개` : false;
+      const t = await admin.textContent('.tasks');
+      const ok = empDone > 0 && t.includes('했다고 보고함') && t.includes('비밀번호 바꿨어요');
+      return { ok, detail: ok ? `직원 과제 ${empDone}개` : t.slice(0, 300) };
     });
     await shot(admin, 'detail-verify');
 
@@ -323,7 +329,8 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
       const vt = kpis.find(k => k.includes('오늘 검증 완료'));
       const wa = kpis.find(k => k.includes('확인 대기'));
       const met = await admin.textContent('.metrics');
-      return /1건/.test(vt) && /^확인 대기0건/.test(wa.replace(/\s/g, '')) && met.includes('1건 기준') ? met.replace(/\s+/g, ' ') : `${kpis.join('|')} / ${met}`;
+      const ok = /1건/.test(vt) && /^확인대기0건/.test(wa.replace(/\s/g, '')) && met.includes('1건 기준');
+      return { ok, detail: ok ? met.replace(/\s+/g, ' ') : `${kpis.join('|')} / ${met}` };
     });
     await shot(admin, 'overview');
     await axeCheck(admin, '현황');

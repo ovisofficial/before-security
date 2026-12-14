@@ -45,8 +45,10 @@ async function audit(page, screen) {
   axeSeen.set(screen, res);
   check(`axe 0건 (${screen})`, res.length === 0, res.map(v => `${v.id}×${v.n} [${v.target}]`).join('; '));
 }
-async function shot(page, screen, { full = false } = {}) {
-  await page.waitForTimeout(150);
+async function shot(page, screen, { full = false, toasts = false } = {}) {
+  // 앞 단계에서 남은 토스트가 화면을 가리지 않게(토스트 자체를 보여 줄 때만 남김)
+  if (!toasts) await page.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
+  await page.waitForTimeout(350);
   await page.screenshot({ path: path.join(SHOTS, `mobile-${screen}.png`), fullPage: full });
 }
 async function h1Focused(page) {
@@ -161,12 +163,14 @@ async function tabTo(page, predicateSrc, max = 30) {
     check('결과: 권장 행동이 하단 고정 주 버튼', (await page.textContent('.m-dock .btn--primary')).includes('거부'));
     check('결과: 보고하지 않고 닫기 제공', (await page.locator('.m-dock button:has-text("보고하지 않고 닫기")').count()) === 1);
     await audit(page, 'result');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, 'result');
     await page.click('.m-details summary');
     check('결과: 자세한 근거에 관찰/추론 구분', (await page.locator('.m-signal').count()) >= 2 && /직접 본 것|추론/.test(await page.textContent('.m-details')));
     await audit(page, 'result-details');
     await shot(page, 'result-details');
     await page.emulateMedia({ colorScheme: 'dark' });
+    await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, 'result-dark', { full: false });
     await audit(page, 'result-dark');
     await page.emulateMedia({ colorScheme: 'light' });
@@ -212,7 +216,7 @@ async function tabTo(page, predicateSrc, max = 30) {
     check('사건: 계획 도착 토스트', toastSeen);
     check('사건: 보안팀 메시지 표시', /알려 주셔서 고마워요/.test(await page.textContent('main')));
     await audit(page, 'incident-plan');
-    await shot(page, 'incident-plan');
+    await shot(page, 'incident-plan', { toasts: true });
 
     // 했어요 → 되돌리기 → 했어요
     const empCount = await page.locator('.m-task button:has-text("했어요")').count();
@@ -250,6 +254,7 @@ async function tabTo(page, predicateSrc, max = 30) {
     await A('closeIncident', incidentId, inc.version, '비밀번호를 바꾸고 다른 기기 로그인을 모두 끊었어요. 추가 피해는 찾지 못했어요.');
     await page.waitForSelector('.m-relief', { timeout: 6000 }).then(() => check('사건: 검증 완료 안도 화면(실시간)', true)).catch(() => check('사건: 검증 완료 안도 화면(실시간)', false));
     await audit(page, 'incident-verified');
+    await page.locator('.m-relief').scrollIntoViewIfNeeded();
     await shot(page, 'incident-verified');
 
     /* ---------- 5. 기록 ---------- */
