@@ -132,7 +132,7 @@ async function axe(page, label) {
   await axe(m, '휴대폰 목록');
 
   /* ---------- PWA ---------- */
-  const man = await (await m.request.get(BASE + 'manifest.webmanifest')).json();
+  const man = await m.evaluate(u => fetch(u).then(r => r.json()), BASE + 'manifest.webmanifest');
   check('PWA: 매니페스트에 이름, 시작 주소, standalone, 192/512 아이콘이 있다', man.name && man.start_url && man.display === 'standalone' && man.icons.some(i => i.sizes === '192x192') && man.icons.some(i => i.sizes === '512x512'));
   const sw = await p1.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!r; });
   check('PWA: 서비스 워커가 등록된다', sw);

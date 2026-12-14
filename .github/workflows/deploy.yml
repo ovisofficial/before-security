@@ -1,0 +1,95 @@
+# main에 push하면: 보안·기능 테스트 → 빌드 → docs/ 갱신 커밋 → GitHub Pages가 자동 배포
+# (Pages 설정: main 브랜치 /docs 폴더 — 기존 주소 https://ovisofficial.github.io/before-security/ 유지)
+name: 테스트 후 자동 배포
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'web/**', 'deck/**', 'tools/**', 'package.json', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '배포할 버전(커밋 SHA 또는 태그). 비우면 main 최신. 예전 버전으로 되돌릴 때 사용'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: 배포 전 테스트
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 비밀 정보 검사
+        run: bash tools/check_secrets.sh .
+      - name: 데이터베이스 권한(RLS) 테스트 — 로컬 PostgreSQL
+        run: |
+          sudo systemctl start postgresql.service
+          sudo python3 app/tests/rls_test.py
+      - name: 브라우저 준비
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: 화면·접근성·기능·동기화(모의 서버) 테스트
+        run: |
+          (cd app && python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 1
+          node app/tests/e2e_local.js
+          node app/tests/e2e_features.js
+          node app/tests/e2e_supabase_mock.js
+
+  deploy:
+    name: 빌드 후 배포
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 되돌리기 요청이면 그 버전의 소스로 빌드(소스 기록은 그대로 둠)
+        if: inputs.ref != ''
+        run: |
+          for d in app web deck; do
+            git checkout "${{ inputs.ref }}" -- "$d" 2>/dev/null || echo "$d 폴더는 그 버전에 없어 현재 것을 사용"
+          done
+      - name: 발표 PDF 만들기
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          (cd deck && python3 build.py && node export-pdf.js) || echo "PDF 생략(HTML은 정상 배포)"
+      - name: 빌드(앱 + 소개 웹사이트 + 발표) → docs/
+        run: bash tools/build_all.sh docs
+      - name: docs/ 커밋 후 push (GitHub Pages가 이 커밋을 배포)
+        run: |
+          git restore --staged . 2>/dev/null || true
+          for d in app web deck tools; do git checkout main -- "$d" 2>/dev/null || true; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then echo "바뀐 내용 없음"; exit 0; fi
+          git commit -m "배포: ${{ inputs.ref || github.sha }} 빌드 결과 갱신"
+          git push origin HEAD:main
+      - name: 배포 확인(실제 주소에서 새 버전이 뜨는지)
+        run: |
+          want=$(jq -r .commit docs/version.json)
+          for i in $(seq 1 40); do
+            got=$(curl -fsS "https://ovisofficial.github.io/before-security/version.json?t=$RANDOM" | jq -r .commit 2>/dev/null || true)
+            if [ "$got" = "$want" ]; then echo "배포됨: $got"; break; fi
+            sleep 15
+          done
+          [ "$got" = "$want" ] || { echo "::warning::10분 안에 새 버전이 확인되지 않았어요. Pages 빌드 상태를 확인하세요."; exit 0; }
+          for p in "" about/ deck/ manifest.webmanifest risk.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://ovisofficial.github.io/before-security/$p"); echo "$code /$p"; [ "$code" = 200 ] || exit 1
+          done

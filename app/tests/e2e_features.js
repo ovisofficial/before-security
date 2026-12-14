@@ -21,7 +21,7 @@ let ok = 0, fail = 0; const check = (n, c, x = '') => { c ? ok++ : fail++; conso
   await p.click('.detail [role=radio]:has-text("확인됨")'); await p.fill('.resp textarea', '링크 누르지 말고 삭제. 택배는 공식 앱에서 조회.'); await p.click('.resp .btn.primary');
   await p.waitForSelector('.result.danger'); check('팀장 안내 → 결과 카드 "사기로 확인됐어요"', (await p.textContent('.result')).includes('사기로 확인됐어요'));
   await p.waitForTimeout(400); await p.screenshot({ path: 'tests/shots/feature_pc.png' });
-  const m = await (await p.request.get(BASE + 'manifest.webmanifest')).json(); check('manifest share_target', !!m.share_target && m.short_name === '한번더');
+  const m = await p.evaluate(u => fetch(u).then(r => r.json()), BASE + 'manifest.webmanifest'); check('manifest share_target', !!m.share_target && m.short_name === '한번더');
   await p.goto(BASE + '?text=' + encodeURIComponent('엄마 폰 고장나서 이 번호로 문자해 송금 부탁해')); await p.waitForSelector('#composer[open]', { timeout: 5000 }).catch(() => {});
   check('공유 받기: 작성 창에 미리 채움 + 신호 표시', (await p.inputValue('#composer [name=body]').catch(() => '')).includes('송금') && /위험 신호/.test(await p.textContent('#risk-live')));
   check('페이지 오류 없음', !errs.length, errs.join('|'));

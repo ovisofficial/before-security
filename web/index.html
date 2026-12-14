@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'none'; base-uri 'self'; object-src 'none'">
+<meta name="description" content="한번더: 의심 문자·메신저를 누르기 전에 믿는 사람과 같이 확인하는 앱">
+<meta name="theme-color" content="#0B0B0F">
+<title>한번더 — 누르기 전에, 같이 한 번 더</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+@font-face{font-family:Pretendard;src:url(../vendor/PretendardVariable.woff2) format('woff2');font-weight:45 920;font-display:swap}
+:root{--bg:#0B0B0F;--fg:#F5F5F7;--mut:#A1A1AA;--card:#16161D;--line:#2A2A33;--acc:#3E8BFF;--red:#FF5A5F}
+@media (prefers-color-scheme:light){:root{--bg:#FFFFFF;--fg:#1D1D1F;--mut:#5B5B66;--card:#F5F5F7;--line:#E2E2E8;--acc:#0A58D0;--red:#C4252B}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+a{color:var(--acc)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:2}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}
+header strong{font-size:18px}header nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+header nav a{color:var(--fg);text-decoration:none}header nav a:hover{color:var(--acc)}
+.hero{padding:96px 0 72px;text-align:center}
+.hero h1{font-size:clamp(40px,7vw,80px);line-height:1.1;margin:0 0 20px;letter-spacing:-.02em}
+.hero p{font-size:clamp(18px,2.2vw,22px);color:var(--mut);margin:0 auto 36px;max-width:640px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--fg)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 32px;max-width:720px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.big{font-size:44px;font-weight:800;line-height:1.15;color:var(--red)}
+.src{font-size:13px;color:var(--mut);margin-top:8px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+ol.steps li{counter-increment:s}ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;margin-bottom:12px}
+ol.steps h3,.grid2 h3{margin:0 0 6px;font-size:19px}ol.steps p,.grid2 p{margin:0;color:var(--mut);font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+ul.plain{margin:0;padding-left:20px;color:var(--mut)}ul.plain li{margin:4px 0}
+.note{font-size:14px;color:var(--mut)}
+footer{padding:40px 0 56px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media (max-width:640px){header nav a:not(.go){display:none}.hero{padding:64px 0 48px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>한번더</strong><nav aria-label="페이지 메뉴"><a href="#problem">문제</a><a href="#how">사용법</a><a href="#trust">안전</a><a class="go" href="../">앱 열기</a></nav></div></header>
+<main>
+  <div class="hero wrap">
+    <h1>누르기 전에,<br>같이 한 번 더.</h1>
+    <p>의심스러운 문자와 메신저를 혼자 판단하지 마세요. 붙여넣으면 위험 신호를 표시하고, 믿는 사람(팀장)이 확인해 안내해 줍니다.</p>
+    <div class="btns"><a class="btn primary" href="../">앱 열기</a><a class="btn" href="../deck/">발표 보기</a></div>
+  </div>
+
+  <section id="problem"><div class="wrap">
+    <h2>한 번 누르면 끝날 수 있습니다</h2>
+    <p class="lead">사칭 문자와 전화는 “오늘까지”, “택배 주소 확인”처럼 생각할 틈을 주지 않습니다.</p>
+    <div class="stat">
+      <div class="card"><div class="big">1조 2,578억 원</div><p>2025년 보이스피싱 피해액, 처음으로 1조 원을 넘었습니다(전년 대비 47.2%↑).</p><p class="src">출처: 경찰청 자료(권영진 의원실), 아이뉴스24 보도, 2026</p></div>
+      <div class="card"><div class="big">41.3%</div><p>기관사칭형 보이스피싱 피해자 중 20대 비율, 연령대 중 가장 많습니다(2025년 8월 말 누적).</p><p class="src">출처: 경찰청·금융감독원 자료, 더팩트 보도, 2025</p></div>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <h2>이렇게 씁니다</h2>
+    <p class="lead">휴대폰과 PC가 같은 데이터를 실시간으로 봅니다. 앱 설치(PWA) 후에는 휴대폰의 ‘공유’ 메뉴로 바로 보낼 수 있어요.</p>
+    <ol class="steps">
+      <li class="card"><h3>붙여넣기</h3><p>받은 문자를 휴대폰에서 그대로 올립니다. 이름·전화번호는 지워 주세요.</p></li>
+      <li class="card"><h3>위험 신호 표시</h3><p>링크, 서두르게 하는 말, 기관·택배 사칭, 앱 설치·송금 요구를 원문에 표시합니다.</p></li>
+      <li class="card"><h3>팀장 확인</h3><p>PC에서 팀장이 바로 보고 확실도와 대응 안내를 적습니다.</p></li>
+      <li class="card"><h3>결과 받기</h3><p>휴대폰에 “사기로 확인됐어요”와 해야 할 일이 바로 뜹니다.</p></li>
+    </ol>
+  </div></section>
+
+  <section id="trust"><div class="wrap">
+    <h2>판정하지 않고, 같이 확인하게 합니다</h2>
+    <div class="grid2">
+      <div class="card"><h3>하는 것</h3><ul class="plain"><li>정해진 규칙으로 흔한 수법의 신호를 표시</li><li>초대 코드로 모인 팀 안에서만 공유</li><li>팀장만 결과와 안내를 확정(서버가 강제)</li><li>오프라인에서도 기기에 보관 후 자동 전송</li></ul></div>
+      <div class="card"><h3>하지 않는 것</h3><ul class="plain"><li>AI로 사기 여부를 판정하지 않습니다</li><li>실명·전화번호를 받지 않습니다(익명 로그인 + 닉네임)</li><li>경찰·금융기관 신고를 대신하지 않습니다</li><li>실사용 효과는 아직 측정 전입니다</li></ul></div>
+    </div>
+    <p class="note">이미 링크를 눌렀거나 돈을 보냈다면 바로 112(경찰) 또는 1332(금융감독원)에 연락하세요.</p>
+  </div></section>
+</main>
+<footer><div class="wrap">한번더 · 고등학교 안보 해커톤 출품작 · <a href="https://github.com/ovisofficial/before-security">소스 코드</a></div></footer>
+</body>
+</html>

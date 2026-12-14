@@ -1,0 +1,14 @@
+{
+  "name": "before-security",
+  "private": true,
+  "description": "한번더 — 앱, 소개 웹사이트, 발표의 통합 저장소",
+  "scripts": {
+    "build": "bash tools/build_all.sh",
+    "check:secrets": "bash tools/check_secrets.sh .",
+    "test:ui": "node app/tests/e2e_local.js",
+    "test:features": "node app/tests/e2e_features.js",
+    "test:mock": "node app/tests/e2e_supabase_mock.js",
+    "test:live": "python3 app/tests/live_supabase_test.py && BASE=https://ovisofficial.github.io/before-security/ node app/tests/live_realtime_e2e.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

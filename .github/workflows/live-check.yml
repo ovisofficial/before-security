@@ -1,0 +1,25 @@
+# 실제 Supabase + 실제 배포 주소로 보안·실시간 동기화 검증(수동 실행).
+# 실제 DB에 '[자동테스트]' 팀이 생기므로 필요할 때만 실행하세요. 공개 publishable 키만 사용합니다.
+name: 실서버 점검(수동)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 실제 Supabase 보안 테스트
+        run: python3 app/tests/live_supabase_test.py
+      - name: 실제 배포 주소에서 2기기 실시간 동기화 테스트
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          BASE=https://ovisofficial.github.io/before-security/ node app/tests/live_realtime_e2e.js

@@ -7,3 +7,5 @@ __pycache__/
 app/site/
 app/tests/shots/
 .DS_Store
+deck/dist/
+package-lock.json
