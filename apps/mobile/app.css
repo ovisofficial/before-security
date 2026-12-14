@@ -16,7 +16,7 @@
   position: sticky; top: 0; z-index: 30;
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: "brand conn" "org org";
+  grid-template-areas: "brand org" "conn conn";
   align-items: center;
   column-gap: var(--sp-3);
   padding: calc(var(--sp-2) + env(safe-area-inset-top)) var(--sp-4) var(--sp-2);
@@ -28,9 +28,9 @@
 .m-brand__bar { width: 4px; height: 18px; border-radius: 1px; background: var(--text); }
 .m-brand__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .m-brand .brand__word { font-size: var(--fs-16); }
-.m-top__conn { grid-area: conn; justify-self: end; min-width: 0; }
-.m-top__conn .conn { white-space: normal; text-align: right; font-size: var(--fs-12); }
-.m-top__org { grid-area: org; font-size: var(--fs-14); color: var(--text-muted); }
+.m-top__conn { grid-area: conn; min-width: 0; }
+.m-top__conn .conn { white-space: normal; font-size: var(--fs-12); }
+.m-top__org { grid-area: org; justify-self: end; text-align: right; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-2); }
 .m-top__org:empty { display: none; }
 
 .m-banners:empty { display: none; }
