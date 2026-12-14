@@ -64,7 +64,7 @@
     renderer.setClearColor(0x000000, 0);
     const scene = new T.Scene();
     const cam = new T.PerspectiveCamera(32, 1920 / 1080, 0.1, 100);
-    cam.position.set(0, 0, 15);
+    cam.position.set(0, 0, 16.5);
 
     function makePlane(color, label, labelRight) {
       const g = new T.Group();
@@ -102,9 +102,9 @@
     const A = makePlane(0x121417, '요청', false);
     const B = makePlane(0x2F54D9, '의도', true);
     const S = [
-      { a: { p: [-1.7, 0.75, -1.2], r: [-0.42, 0.62, 0.12] }, b: { p: [1.8, -0.15, 0.9], r: [0.34, -0.66, -0.14] }, k: 1, o: 1 },
-      { a: { p: [0, 0.5, 0], r: [-0.22, 0, 0] }, b: { p: [0, 0.5, 0], r: [-0.22, 0, 0] }, k: 1, o: 1 },
-      { a: { p: [0, 0.5, 0], r: [-0.22, 0, 0] }, b: { p: [0, 0.5, 0], r: [-0.22, 0, 0] }, k: 0.25, o: 0 },
+      { a: { p: [-1.75, 1.35, -1.2], r: [-0.42, 0.62, 0.12] }, b: { p: [1.75, 0.75, 0.5], r: [0.34, -0.66, -0.14] }, k: 1, o: 1 },
+      { a: { p: [0, 1.05, 0], r: [-0.22, 0, 0] }, b: { p: [0, 1.05, 0], r: [-0.22, 0, 0] }, k: 1, o: 1 },
+      { a: { p: [0, 1.05, 0], r: [-0.22, 0, 0] }, b: { p: [0, 1.05, 0], r: [-0.22, 0, 0] }, k: 0.25, o: 0 },
     ];
     let target = S[0], running = false, last = 0, t0 = performance.now();
     const cur = { a: { p: S[0].a.p.slice(), r: S[0].a.r.slice() }, b: { p: S[0].b.p.slice(), r: S[0].b.r.slice() }, k: 1, o: 1 };
@@ -246,7 +246,7 @@
     else if (timer.started && t > act.e) { msg = `▲ ACT ${act.id} 목표 ${fmt(act.e)}보다 ${fmt(t - act.e)} 늦어요. 다음 막으로 넘어가세요.`; warn = true; }
     else msg = `ACT ${act.id} · ${act.name} — 목표 ${fmt(act.e)}까지 ${fmt(act.e - t)} 남음`;
     tm.classList.toggle('warn', warn);
-    const w = $('#pv-warn'); if (w.textContent !== msg) w.textContent = msg;
+    const w = $('#pv-warn'); if (w.textContent !== msg) w.textContent = msg; w.classList.toggle('warn', warn);
   }
   function renderPresenter() {
     if (!body.classList.contains('presenter')) return;
@@ -286,7 +286,7 @@
   }
   function updatedText() {
     if (!RESULTS) return 'reports/results.json 없음 — 숫자 대신 ‘측정 전’으로 표시해요.';
-    const u = RESULTS.updated_at ? String(RESULTS.updated_at).replace('T', ' ').slice(0, 16) : '기록 없음';
+    const u = RESULTS.updated_at ? String(RESULTS.updated_at).replace('T', ' ').slice(0, 16) : '아직 실행 기록 없음';
     return `기준: ${u} · reports/results.json (발표 파일을 빌드할 때 읽음)`;
   }
   function renderSuites() {
@@ -332,12 +332,18 @@
   const shots = $$('#backup .shot');
   let bi = 0, imgsTried = false;
   function loadShots(root = document) {
+    const pending = [];
     $$('img[data-src]', root).forEach(img => {
       const fr = img.closest('.frame');
       const ok = () => fr.classList.add('ok');
       if (img.getAttribute('src')) { if (img.complete && img.naturalWidth) ok(); else img.addEventListener('load', ok, { once: true }); return; }
-      if (isHttp) { img.addEventListener('load', ok, { once: true }); img.src = '../assets/screens/' + img.dataset.src; }
+      if (isHttp) pending.push([img, ok]);
     });
+    // 빌드에 캡처가 없을 때만 배포 경로(../assets/screens/)에서 찾되, 첫 장이 없으면 나머지는 시도하지 않음
+    if (!pending.length) return;
+    const [first, ok0] = pending[0];
+    first.addEventListener('load', () => { ok0(); pending.slice(1).forEach(([img, ok]) => { img.addEventListener('load', ok, { once: true }); img.src = '../assets/screens/' + img.dataset.src; }); }, { once: true });
+    first.src = '../assets/screens/' + first.dataset.src;
   }
   function ensureShots() { if (!imgsTried) { imgsTried = true; loadShots(); } }
   const dots = $('#backup .bk-dots');
@@ -605,7 +611,7 @@
     go(start, 0, { silent: true });
     if (Q.get('presenter') === '1') togglePresenter(true);
     if (Q.get('mode') === 'read') toggleRead(true);
-    window.__deck = { go, next, prev, state: () => ({ cur, step, total: scenes.length, max: maxStep(scenes[cur]), elapsed: elapsed(), gl: !!GL }), toggleBackup, toggleRead, toggleEdit, togglePresenter, timerToggle };
+    window.__deck = { go, next, prev, state: () => ({ cur, step, total: scenes.length, max: maxStep(scenes[cur]), elapsed: elapsed(), gl: !!GL }), toggleBackup, toggleRead, toggleEdit, togglePresenter, timerToggle, timerSet: sec => { timer.acc = sec; timer.started = true; if (timer.running) timer.t0 = performance.now(); renderTimer(); } };
     fontsReady.then(() => { window.__ready = true; });
   }
 })();

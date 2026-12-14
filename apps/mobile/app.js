@@ -43,7 +43,7 @@ function scenarios() {
 /* 앱 상태                                                              */
 /* ------------------------------------------------------------------ */
 const params = new URLSearchParams(location.search);
-const MODE = params.get('backend') === 'mock' ? 'mock' : 'supabase';
+const MODE = typeof data.backendMode === 'function' ? data.backendMode() : (params.get('backend') === 'mock' ? 'mock' : 'supabase');
 const LS = { org: 'before.m.org', name: 'before.m.name', install: 'before.m.installHint' };
 const DRAFT_KEY = 'before.m.draft.v1';
 const S = {
@@ -652,9 +652,15 @@ async function viewExposure(view) {
   const btn = h('button', { type: 'button', class: 'btn btn--primary btn--lg btn--block', 'data-action': 'report' }, '보안팀에 보고하기');
   const retryBtn = h('button', { type: 'button', class: 'btn btn--secondary', hidden: true, onclick: () => { try { S.be.outbox?.retry?.(); } catch { /* 무시 */ } ui.announce('다시 보내 볼게요'); } }, icon('refresh', { size: 'sm' }), '지금 다시 보내기');
   dock(actionBar(h('div', { class: 'm-dock__row' }, sv.el, retryBtn), btn));
-  let busy = false, done = false, offOutbox = null;
+  let busy = false, done = false, offOutbox = null, poll = null;
   btn.addEventListener('click', doReport);
-  view.cleanup = () => { try { offOutbox?.(); } catch { /* 무시 */ } };
+  view.cleanup = () => { try { offOutbox?.(); } catch { /* 무시 */ } clearInterval(poll); removeEventListener('online', onOnline); };
+  // 다른 탭(같은 사용자)이 outbox를 먼저 비워도 알아차리도록: 실시간 삽입 + 온라인 복귀 확인 + 대기 중 가벼운 확인
+  view.onRealtime = (type, row) => { const r = rowOf(row); if (type === 'incident' && r.client_request_id === d.crid && r.id && pendingShown) finish(r); };
+  let pendingShown = false;
+  async function checkSent() { if (done || !pendingShown || !navigator.onLine) return; const l = S.be.outbox?.list?.(); const still = (Array.isArray(l) ? l : []).some(x => x.client_request_id === d.crid); if (still) return; const inc = await findSent(); if (inc) finish(inc); }
+  function onOnline() { setTimeout(checkSent, 1200); }
+  addEventListener('online', onOnline);
 
   function payload() {
     const a = d.analysis;
@@ -671,7 +677,7 @@ async function viewExposure(view) {
     };
   }
   async function finish(inc) {
-    if (done) return; done = true;
+    if (done) return; done = true; clearInterval(poll);
     sv.set('saved');
     ui.haptic(30);
     ui.toast('보안팀에 보고했어요. 서버에 저장됐어요.', { tone: 'resolved' });
@@ -706,6 +712,8 @@ async function viewExposure(view) {
     } finally { busy = false; btn.removeAttribute('aria-busy'); }
   }
   function setPending() {
+    pendingShown = true;
+    clearInterval(poll); poll = setInterval(checkSent, 3000);
     sv.set('pending');
     retryBtn.hidden = false;
     btn.textContent = '전송 대기 중';

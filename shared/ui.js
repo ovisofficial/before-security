@@ -469,6 +469,7 @@ export function banner(kind, text) {
 /* ------------------------------------------------------------------ */
 const CONN = {
   live: ['dot', '실시간 연결됨'],
+  ready: ['check', '서버 연결됨 · 실시간 구독 전'],
   connecting: ['refresh', '연결 중…'],
   offline: ['wifi-off', '오프라인'],
   error: ['alert-circle', '연결 오류'],

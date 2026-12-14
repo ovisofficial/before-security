@@ -29,7 +29,7 @@
 .rail {
   position: sticky; top: 56px; align-self: start;
   height: calc(100vh - 56px);
-  display: flex; flex-direction: column; justify-content: space-between;
+  display: flex; flex-direction: column; gap: var(--sp-5);
   padding: var(--sp-4) var(--sp-3);
   border-right: 1px solid var(--line);
   background: var(--bg);
@@ -47,7 +47,7 @@
 .rail__link[aria-current="page"] .icon { color: var(--accent); }
 .rail__label { flex: 1 1 auto; }
 .rail__count { min-width: 24px; padding: 0 6px; border-radius: 4px; text-align: center; font-size: var(--fs-14); font-weight: var(--fw-bold); color: var(--state-caution); background: var(--state-caution-bg); border: 1px solid currentColor; }
-.rail__foot { font-size: var(--fs-12); color: var(--text-muted); padding: var(--sp-3); line-height: 1.5; }
+.rail__foot { font-size: var(--fs-12); color: var(--text-muted); padding: var(--sp-3); line-height: 1.5; border-top: 1px solid var(--line); }
 
 .main { min-width: 0; padding: var(--sp-5) var(--sp-6) var(--sp-8); }
 .main:focus { outline: none; }
@@ -310,3 +310,12 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 /* 직원에게 물어볼 질문(엔진 question) */
 .question { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); font-size: var(--fs-16); color: var(--text-2); }
 .question__label { font-size: var(--fs-12); font-weight: var(--fw-bold); color: var(--text-muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 6px; }
+
+/* 계획을 보낸 뒤: 접힌 '추가 조치 보내기' */
+.plan--more { display: block; }
+.plan__summary { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); min-height: 44px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.plan__summary::-webkit-details-marker { display: none; }
+.plan__summary::before { content: "+"; font-weight: var(--fw-bold); color: var(--accent); width: 1em; }
+.plan--more[open] > .plan__summary::before { content: "−"; }
+.plan--more[open] > .plan__summary { margin-bottom: var(--sp-3); }
+.plan__summary .sec-title { flex: 1 1 auto; }

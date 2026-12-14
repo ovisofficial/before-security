@@ -420,4 +420,12 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
   .site-footer__grid { grid-template-columns: 1fr; }
   .site-footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .btn { min-height: 56px; flex: 1 1 auto; }
+  .results__table { min-width: 0; }
+  .results__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .results__table tr { display: grid; grid-template-columns: 1fr auto; gap: 6px var(--sp-3); padding: var(--sp-4) 0; border-bottom: 1px solid var(--ink-200); }
+  .results__table td { display: block; padding: 0; border: 0; }
+  .results__table td:first-child { grid-column: 1 / -1; }
+  .results__table td.r-env { grid-column: 1 / -1; order: 4; }
+  .results__table td.r-env::before { content: "환경 "; color: var(--ink-500); }
+  .graph__svg { min-width: 760px; }
 }

@@ -10,12 +10,12 @@ src/deck.html + src/deck.css + src/deck.js
 - 인라인 스크립트는 sha256 해시를 계산해 CSP 메타 태그에 넣습니다(unsafe-inline 없이 실행).
 - 발표자 노트의 말하기 분량을 계산해 출력합니다(한국어 약 6음절/초 + [침묵 N초]).
 """
-import base64, hashlib, json, pathlib, re, sys
+import base64, hashlib, json, os, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent
 repo = root.parent
 src_dir, vendor, dist = root / 'src', root / 'vendor', root / 'dist'
-screens_dir = repo / 'apps' / 'web' / 'assets' / 'screens'
+screens_dir = pathlib.Path(os.environ.get('BEFORE_SCREENS_DIR') or (repo / 'apps' / 'web' / 'assets' / 'screens'))  # 환경변수는 시험용
 results_path = repo / 'reports' / 'results.json'
 
 html = (src_dir / 'deck.html').read_text(encoding='utf-8')

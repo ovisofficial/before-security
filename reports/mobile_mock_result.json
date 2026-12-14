@@ -1,0 +1,320 @@
+{
+  "at": "2026-12-14T09:15:46.732Z",
+  "pass": 59,
+  "total": 59,
+  "results": [
+    {
+      "name": "mock 조직 생성(초대 코드 받음)",
+      "ok": true,
+      "detail": "org=하루마켓(가상)"
+    },
+    {
+      "name": "참여: 틀린 코드 안내",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "참여: ?join=CODE 자동 채움",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (join)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "참여: 서버가 준 조직 이름·역할 표시",
+      "ok": true,
+      "detail": "하루마켓(가상)직원로 참여역할은 서버에 저장된 초대 정보로 정해졌어요."
+    },
+    {
+      "name": "참여: 주소에서 join 코드 제거",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (joined)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "오늘: 라우트 이동 시 h1 포커스",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "오늘: 연결 상태 표시",
+      "ok": true,
+      "detail": "백업 시연 모드 · 서버 미연결 · 이 브라우저 안에서만"
+    },
+    {
+      "name": "오늘: 빈 상태 + 행동 하나",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (today-empty)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (result-consistent)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "결과: 유형×의도 18가지 모두 질문 1·주 행동 1·수준 배지 1",
+      "ok": true,
+      "detail": "18/18 "
+    },
+    {
+      "name": "검토 2단계: 시나리오 미리 채움",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "검토 2단계: 훈련 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (review-2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (review-3)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "결과: 불일치 수준(아이콘+문구)",
+      "ok": true,
+      "detail": "의도와 다름"
+    },
+    {
+      "name": "결과: 권장 행동이 하단 고정 주 버튼",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "결과: 보고하지 않고 닫기 제공",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (result)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "결과: 자세한 근거에 관찰/추론 구분",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (result-details)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (result-dark)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "노출: 없어요는 배타 선택",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "노출: 선택에 따라 계획이 달라짐",
+      "ok": true,
+      "detail": "login_deny,change_password,review_logins,pw_reuse → login_deny,change_password,fin_call_issuer,review_logins | 이렇게 대응하게 돼요내 할 일 10개 · 보안팀 8개 / 이렇게 대응하게 돼요내 할 일 4개 · 보안팀 6개"
+    },
+    {
+      "name": "노출: 외부 조치 없음 안내",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (exposure)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "보고: 서버 응답 후 \"서버에 저장됨\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 파이프라인 5단계",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 확인 대기 상태",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (incident-reported)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 확인한 사람 이름(실시간)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 계획 실시간 도착(했어요 버튼)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 계획 도착 토스트",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사건: 보안팀 메시지 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (incident-plan)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "과제: 했어요 → 되돌리기 가능",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "과제: 되돌리기 후 다시 할 일",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "과제: 모두 했어요 → 사건 employee_reported",
+      "ok": true,
+      "detail": "employee_reported"
+    },
+    {
+      "name": "충돌: 오래된 version → conflict 오류 코드",
+      "ok": true,
+      "detail": "conflict"
+    },
+    {
+      "name": "사건: 검증 완료 안도 화면(실시간)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (incident-verified)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "기록: 내 사건 목록",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (history)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "오프라인: \"전송 대기\" 표시, \"서버에 저장됨\" 아님",
+      "ok": true,
+      "detail": "전송 대기 · 연결되면 자동으로 보내요지금 다시 보내기전송 대기 중"
+    },
+    {
+      "name": "오프라인: 오프라인 띠",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 0건 (report-pending)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "오프라인: 재연결 후 자동 전송 → 사건 화면",
+      "ok": true,
+      "detail": "http://127.0.0.1:8093/m/?backend=mock&as=minji#/incident/fc475e58-8697-4727-b4e1-81826905b470"
+    },
+    {
+      "name": "오프라인: 같은 보고 1건만(중복 없음)",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "axe 0건 (today)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "검토: 자유 입력 마스킹 미리보기(●●●)",
+      "ok": true,
+      "detail": "저장될 모습: 택배 주소가 잘못됐어요. ●●●로 연락 주세요. http://example.invalid/a  (전화번호 가림)"
+    },
+    {
+      "name": "키보드만으로 검토 1→2→3→결과→노출",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "검토: 저장되는 문구는 마스킹됨",
+      "ok": true,
+      "detail": "택배 주소가 잘못됐어요. ●●●로 연락 주세요. http://example.invalid/a"
+    },
+    {
+      "name": "터치 타깃 44px 이상(노출 화면)",
+      "ok": true,
+      "detail": "작은 것 0개"
+    },
+    {
+      "name": "CSP 위반 없음(join 화면)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "서비스워커 등록(scope ./ → /m/)",
+      "ok": true,
+      "detail": "http://127.0.0.1:8093/m/"
+    },
+    {
+      "name": "manifest: 이름·scope·display",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "페이지 오류(pageerror) 없음",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "axe": {
+    "join": [],
+    "joined": [],
+    "today-empty": [],
+    "result-consistent": [],
+    "review-2": [],
+    "review-3": [],
+    "result": [],
+    "result-details": [],
+    "result-dark": [],
+    "exposure": [],
+    "incident-reported": [],
+    "incident-plan": [],
+    "incident-verified": [],
+    "history": [],
+    "report-pending": [],
+    "today": []
+  }
+}

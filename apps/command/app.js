@@ -11,7 +11,7 @@ let ui, engine, G, T, data;
 let h, icon;
 
 const QS = new URLSearchParams(location.search);
-const MODE = QS.get('backend') === 'mock' ? 'mock' : 'supabase';
+let MODE = QS.get('backend') === 'mock' ? 'mock' : 'supabase'; // config.backendMode()로 다시 정함(localStorage 플래그 포함)
 const LS_ORG = 'before.command.org';
 const LS_NAME = 'before.command.name';
 
@@ -90,6 +90,7 @@ async function boot() {
     return bootFailure(e);
   }
   h = ui.h; icon = ui.icon;
+  try { const cfg = await import('../shared/config.js'); if (cfg.backendMode) MODE = cfg.backendMode(); } catch { /* 주소 값 사용 */ }
   ui.ensureLiveRegions();
   S.myName = localStorage.getItem(LS_NAME) || '';
 
@@ -833,8 +834,8 @@ function viewDetail() {
     secTimeline(d));
   const right = h('aside', { class: 'det-right stack stack--lg', 'aria-label': '대응' },
     secNextAction(d),
-    secPlan(d),
-    secTasks(d),
+    d.tasks.length ? secTasks(d) : secPlan(d),
+    d.tasks.length ? secPlan(d) : null,
     secNotes(d),
     secClose(d));
 
@@ -885,7 +886,7 @@ function secSummary(inc, a) {
       h('div', null,
         h('h3', { class: 'sub-title', text: '요청 내용' }),
         rows.length ? h('dl', { class: 'kv' }, rows) : h('p', { class: 't-small t-muted', text: '직원이 적은 요청 정보가 없어요.' }),
-        a.action?.label ? h('p', { class: 'advice' }, h('span', { class: 't-muted', text: '직원에게 권한 행동 · ' }), h('span', { text: a.action.label })) : null)));
+        a.action?.label ? h('p', { class: 'advice' }, h('span', { class: 't-muted', text: '직원에게 권장한 행동 · ' }), h('span', { text: a.action.label })) : null)));
 }
 
 /* ----- 관계망 ----- */
@@ -1067,17 +1068,17 @@ function getDraft(d) {
     let suggested = [];
     try { suggested = engine.planFor({ kind: inc.kind, intent: inc.intent, level: inc.level, exposures, context: { request: inc.request || {}, analysis: inc.analysis || {} } }) || []; } catch (e) { console.error('[command] planFor', e); }
     if (!Array.isArray(suggested)) suggested = suggested.tasks || [];
-    const sent = new Set(d.tasks.map(t => t.rule_id).filter(Boolean));
     const prev = dr;
     dr = {
       key,
-      items: suggested.map((t, i) => ({ ...t, _k: t.rule_id || `s${i}`, sent: sent.has(t.rule_id) })),
+      items: suggested.map((t, i) => ({ ...t, _k: t.rule_id || `s${i}` })),
       selected: new Set(), edits: prev?.edits || {}, custom: prev?.custom || [], message: prev?.message ?? null, addOpen: false,
     };
     // 처음에는 '지금 바로'(우선순위 1)만 골라 둔다: 담당자의 결정 수를 줄이고(힉의 법칙),
     // 직원 휴대폰의 "지금 할 일"이 1~3개로 유지되게(§7.1). 나머지는 꺼진 채로 보여 언제든 켤 수 있다.
+    const sentNow = new Set(d.tasks.map(t => t.rule_id).filter(Boolean));
     for (const it of dr.items) {
-      if (it.sent) continue;
+      if (sentNow.has(it.rule_id)) continue;
       const was = prev?.items.find(p => p._k === it._k);
       if (was ? prev.selected.has(it._k) : (it.priority ?? 1) <= 1) dr.selected.add(it._k);
     }
@@ -1091,6 +1092,9 @@ function secPlan(d) {
   if (inc.status === 'verified') return null;
   const dr = getDraft(d);
   const planSent = !!inc.plan_sent_at || d.tasks.length > 0;
+  // 이미 보낸 조치는 매번 실제 과제 목록으로 다시 표시(초안에 묶어 두지 않음)
+  const sentIds = new Set(d.tasks.map(t => t.rule_id).filter(Boolean));
+  for (const it of dr.items) { it.sent = sentIds.has(it.rule_id); if (it.sent) dr.selected.delete(it._k); }
   const sv = ui.saveState();
   const groups = ['employee', 'security_admin'].map(role => {
     const items = dr.items.filter(t => (t.owner_role || 'employee') === role);
@@ -1125,14 +1129,25 @@ function secPlan(d) {
 
   const addForm = dr.addOpen ? customForm(dr) : h('button', { type: 'button', class: 'btn btn--quiet btn--sm', id: 'btn-add-custom', onclick: () => { dr.addOpen = true; render(); shell.main.querySelector('#custom-title')?.focus(); } }, icon('plus', { size: 'sm' }), '직접 조치 추가');
 
-  return h('section', { class: 'panel det-sec plan', 'aria-labelledby': 'sec-plan' },
-    sectionHead('대응 계획', planSent ? `보낸 조치 ${d.tasks.length}개 · 더 보낼 수 있어요` : `엔진 제안 ${dr.items.length}개 · 노출 정보에 따라 달라져요`, 'sec-plan'),
+  const content = [
     h('p', { class: 't-small t-muted', text: '제안은 출발점이에요. 필요 없는 것은 빼고, 문구를 고치고, 직접 추가할 수 있어요.' }),
     dr.items.length || dr.custom.length ? groups : h('p', { class: 't-small t-muted', text: '엔진 제안이 없어요. 직접 조치를 추가해 주세요.' }),
     addForm,
     h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'plan-message', text: '직원에게 보낼 말' }), msg,
       h('p', { class: 'field__hint', text: '짧고 다정하게. 탓하는 말은 피해요.' })),
-    h('div', { class: 'plan-send' }, sendBtn, sv.el, h('span', { class: 't-micro t-muted', 'aria-live': 'polite', id: 'plan-count', text: `보낼 조치 ${count()}개` })));
+    h('div', { class: 'plan-send' }, sendBtn, sv.el, h('span', { class: 't-micro t-muted', 'aria-live': 'polite', id: 'plan-count', text: `보낼 조치 ${count()}개` })),
+  ];
+  if (planSent) {
+    // 계획을 보낸 뒤에는 접어 둔다(점진적 공개): 오른쪽 열의 초점이 '과제 검증'으로 옮겨 가게
+    const left = dr.items.filter(t => !t.sent).length;
+    const det = h('details', { class: 'panel det-sec plan plan--more', open: dr.moreOpen || null, ontoggle: e => { dr.moreOpen = e.target.open; } },
+      h('summary', { class: 'plan__summary' }, h('span', { class: 'sec-title', id: 'sec-plan', text: '추가 조치 보내기' }),
+        h('span', { class: 'sec-meta', text: `보낸 조치 ${d.tasks.length}개 · 남은 제안 ${left}개` })),
+      h('div', { class: 'plan stack' }, content));
+    return det;
+  }
+  return h('section', { class: 'panel det-sec plan', 'aria-labelledby': 'sec-plan' },
+    sectionHead('대응 계획', `엔진 제안 ${dr.items.length}개 · 노출 정보에 따라 달라져요`, 'sec-plan'), content);
 }
 
 function planItem(dr, t) {

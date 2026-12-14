@@ -428,6 +428,7 @@ dialog.drawer[open] { animation: before-slide-in var(--dur-3) var(--ease); }
 .conn__state { color: var(--text); font-weight: var(--fw-medium); }
 .conn__sync { font-variant-numeric: tabular-nums; }
 .conn[data-conn="live"] > .icon { color: var(--state-resolved); }
+.conn[data-conn="ready"] > .icon { color: var(--state-resolved); }
 .conn[data-conn="connecting"] > .icon { color: var(--state-active); }
 .conn[data-conn="offline"] > .icon { color: var(--state-unknown); }
 .conn[data-conn="error"] > .icon { color: var(--state-critical); }

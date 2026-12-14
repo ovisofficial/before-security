@@ -58,6 +58,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     p.on('console', m => { const t = m.text(); if (/Content Security Policy|Refused to/i.test(t)) cspErrors.push(`${tag}: ${t.slice(0, 160)}`); });
     p.on('pageerror', e => pageErrors.push(`${tag}: ${String(e.message).slice(0, 200)}`));
   };
+  if (process.env.STUB_GRAPH) await ctx.route('**/shared/graph.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(process.env.STUB_GRAPH, 'utf8') }));
   const admin = await ctx.newPage(); watch(admin, 'admin');
   const URL_ADMIN = `${BASE}/command/?backend=mock&as=admin`;
 
