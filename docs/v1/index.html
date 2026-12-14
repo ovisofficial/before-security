@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>안보 정보 보드</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/supabase.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#list">본문으로 건너뛰기</a>
+
+<!-- 시작 화면: 팀 만들기 / 초대 코드로 참여 -->
+<section id="onboard" class="onboard" hidden aria-labelledby="ob-title">
+  <div class="ob-card">
+    <div class="ob-brand"><span class="logo" aria-hidden="true"></span><span class="app-name"></span></div>
+    <h1 id="ob-title" class="ob-title"></h1>
+    <p class="ob-sub tagline"></p>
+    <div class="seg" role="tablist" aria-label="시작 방법">
+      <button role="tab" id="tab-join" aria-selected="true" aria-controls="form-join">초대 코드로 참여</button>
+      <button role="tab" id="tab-create" aria-selected="false" aria-controls="form-create">새 팀 만들기</button>
+    </div>
+    <form id="form-join" class="ob-form" role="tabpanel" aria-labelledby="tab-join" novalidate>
+      <label class="field"><span>초대 코드</span><input name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="예: K7Q2MX" required aria-describedby="join-err"></label>
+      <label class="field"><span>내 이름(팀원에게 보임)</span><input name="nick" maxlength="20" autocomplete="nickname" placeholder="예: 김보안" required></label>
+      <p id="join-err" class="err" role="alert"></p>
+      <button class="btn primary big" type="submit">참여하기</button>
+    </form>
+    <form id="form-create" class="ob-form" role="tabpanel" aria-labelledby="tab-create" hidden novalidate>
+      <label class="field"><span>팀 이름</span><input name="team" maxlength="40" placeholder="예: 2학년 3반 안전지킴이" required aria-describedby="create-err"></label>
+      <label class="field"><span>내 이름(팀원에게 보임)</span><input name="nick" maxlength="20" autocomplete="nickname" placeholder="예: 김보안" required></label>
+      <p id="create-err" class="err" role="alert"></p>
+      <button class="btn primary big" type="submit">팀 만들기</button>
+    </form>
+    <p class="ob-foot mode-note"></p>
+  </div>
+</section>
+
+<!-- 본 화면 -->
+<div id="shell" class="shell" hidden>
+  <aside class="sidebar" aria-label="메뉴">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="app-name"></span></div>
+    <button class="team-btn" data-act="team" aria-label="팀 정보 열기"><span class="team-name"></span><span class="role-badge"></span></button>
+    <button class="search-btn" data-act="palette"><span>검색 및 명령</span><kbd>Ctrl K</kbd></button>
+    <nav class="nav" aria-label="보기">
+      <button data-view="all" aria-current="page">전체</button>
+      <button data-view="open">검토 대기</button>
+      <button data-view="mine">내가 올린 것</button>
+      <button data-view="graph">관계 보기</button>
+    </nav>
+    <div class="side-sec"><h2 class="side-h">분류</h2><div class="type-filters"></div></div>
+    <div class="side-bottom">
+      <div class="sync" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="sync-text"></span></div>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="team-name"></span></div>
+    <div class="sync small" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="sync-text"></span></div>
+    <button class="icon-btn" data-act="palette" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  </header>
+
+  <main id="list" class="main" tabindex="-1">
+    <div class="mode-banner" hidden></div>
+    <div class="summary" aria-label="요약"></div>
+    <div class="list-head">
+      <h1 class="view-title">전체</h1>
+      <label class="filter-search"><span class="sr">목록에서 찾기</span><input type="search" placeholder="제목, 내용, 태그, 출처에서 찾기" class="q"></label>
+    </div>
+    <div class="chips-mobile type-filters" aria-label="분류 필터"></div>
+    <ul class="items" aria-label="목록"></ul>
+    <div class="empty" hidden></div>
+    <div class="graph" hidden aria-label="관계 보기"></div>
+  </main>
+
+  <section class="detail" aria-label="자세히"></section>
+
+  <nav class="tabbar" aria-label="하단 메뉴">
+    <button data-view="all" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>목록</span></button>
+    <button data-view="open"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>검토 대기</span></button>
+    <button data-view="graph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l8 1M7.5 8l2 8M16.5 10l-5 6"/></svg><span>관계</span></button>
+    <button data-act="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="10" r="2.4"/><path d="M15.5 14.6c2.3 0 4.2 1.4 5 4"/></svg><span>팀</span></button>
+  </nav>
+
+  <button class="fab" data-act="new" aria-label="새 제보 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fab-label">새 제보</span></button>
+</div>
+
+<!-- 새 항목 작성 -->
+<dialog id="composer" class="sheet" aria-labelledby="cmp-title">
+  <form method="dialog" class="sheet-body" novalidate>
+    <div class="sheet-head"><h2 id="cmp-title">새 제보</h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <fieldset class="field"><legend>분류 <b class="req" aria-hidden="true">*</b></legend><div class="chip-radios types-radio"></div></fieldset>
+    <label class="field"><span>제목 <b class="req" aria-hidden="true">*</b></span><input name="title" maxlength="120" required placeholder="예: 택배 주소 확인 문자" aria-describedby="title-cnt title-err"><small id="title-cnt" class="cnt">0 / 120</small></label>
+    <p id="title-err" class="err" role="alert"></p>
+    <label class="field"><span>내용</span><textarea name="body" maxlength="2000" rows="4" placeholder="받은 문자나 메시지를 그대로 붙여넣으세요. 내 이름, 전화번호, 주소는 지워 주세요." aria-describedby="body-cnt"></textarea><small id="body-cnt" class="cnt">0 / 2000</small></label>
+    <p id="risk-live" class="risk-live" aria-live="polite"></p>
+    <fieldset class="field"><legend>심각도</legend><div class="seg sev-radio"></div></fieldset>
+    <details class="more">
+      <summary>출처와 확실도 추가 <span class="muted">(신뢰도를 높여요)</span></summary>
+      <label class="field"><span>출처 이름</span><input name="source_name" maxlength="80" placeholder="예: 경찰청 보도자료, 직접 받은 문자"></label>
+      <label class="field"><span>출처 링크</span><input name="source_url" type="url" maxlength="500" inputmode="url" placeholder="https://" aria-describedby="url-err"></label>
+      <p id="url-err" class="err" role="alert"></p>
+      <label class="field"><span>확인한 날짜</span><input name="observed_at" type="date"></label>
+      <fieldset class="field"><legend>확실도</legend><div class="conf-radio"></div></fieldset>
+      <label class="field"><span>태그 <span class="muted">(쉼표로 구분, 최대 8개)</span></span><input name="tags" maxlength="200" placeholder="예: 택배사칭, 학교"></label>
+    </details>
+    <div class="sheet-foot"><span class="muted kbd-hint">Ctrl + Enter로 올리기</span><button class="btn primary big" type="submit" value="ok">올리기</button></div>
+  </form>
+</dialog>
+
+<!-- 팀 정보 -->
+<dialog id="team" class="sheet" aria-labelledby="team-title">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 id="team-title" class="team-name"></h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="invite"><span class="muted">초대 코드</span><strong class="code"></strong><button class="btn" data-act="copy-code">복사</button><button class="btn" data-act="share-code" hidden>공유</button></div>
+    <p class="muted small-text">이 코드를 아는 사람만 팀 정보를 볼 수 있어요. 코드는 팀원에게만 알려주세요.</p>
+    <h3 class="sec-h">팀원</h3>
+    <ul class="members"></ul>
+    <h3 class="sec-h">이 기기</h3>
+    <div class="row-btns"><button class="btn" data-act="install" hidden>앱으로 설치</button><button class="btn danger" data-act="leave">이 기기에서 나가기</button></div>
+    <p class="muted small-text install-hint"></p>
+  </div>
+</dialog>
+
+<!-- 검색 및 명령 -->
+<dialog id="palette" class="palette" aria-label="검색 및 명령">
+  <div class="pal-box">
+    <input class="pal-q" type="search" placeholder="찾거나 명령하기…" aria-label="검색어" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
+    <ul id="pal-list" class="pal-list" role="listbox"></ul>
+  </div>
+</dialog>
+
+<div class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

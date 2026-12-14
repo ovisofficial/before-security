@@ -1,145 +1,598 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>안보 정보 보드</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css">
-<script src="vendor/supabase.js" defer></script>
-<script type="module" src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>BEFORE — 클릭하기 전에, 이해할 권리.</title>
+  <meta name="description" content="BEFORE는 로그인 승인·인증번호·앱 권한 같은 요청 앞에서, 요청과 내 의도를 비교해 지금 할 일 하나를 알려 주고 보안팀과 함께 대응·회복까지 잇는 사람 중심 사이버 방어예요. 시연은 가상 훈련 시나리오예요.">
+  <meta name="theme-color" content="#0F1114">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BEFORE">
+  <meta property="og:title" content="BEFORE — 클릭하기 전에, 이해할 권리.">
+  <meta property="og:description" content="Human-Centered Cyber Defense. 요청과 내 의도를 비교하고, 직원과 보안팀이 하나의 사건을 함께 해결해요.">
+  <meta property="og:image" content="./assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BEFORE 심볼(세로 막대와 원)과 슬로건 '클릭하기 전에, 이해할 권리.'">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./shared/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./shared/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="./shared/tokens.css">
+  <link rel="stylesheet" href="./shared/base.css">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./boot.js"></script>
+  <script type="module" src="./site.js"></script>
 </head>
 <body>
-<a class="skip" href="#list">본문으로 건너뛰기</a>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-<!-- 시작 화면: 팀 만들기 / 초대 코드로 참여 -->
-<section id="onboard" class="onboard" hidden aria-labelledby="ob-title">
-  <div class="ob-card">
-    <div class="ob-brand"><span class="logo" aria-hidden="true"></span><span class="app-name"></span></div>
-    <h1 id="ob-title" class="ob-title"></h1>
-    <p class="ob-sub tagline"></p>
-    <div class="seg" role="tablist" aria-label="시작 방법">
-      <button role="tab" id="tab-join" aria-selected="true" aria-controls="form-join">초대 코드로 참여</button>
-      <button role="tab" id="tab-create" aria-selected="false" aria-controls="form-create">새 팀 만들기</button>
+  <header class="site-header" data-tone="dark">
+    <div class="site-header__inner">
+      <a class="brand" href="./" aria-label="BEFORE 처음으로">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="13" y="12" width="9" height="40" rx="2.5"/><circle cx="42" cy="32" r="10"/></svg>
+        <span class="brand__word">BEFORE</span>
+      </a>
+      <nav class="site-nav" aria-label="이 페이지 안내">
+        <ul role="list">
+          <li><a href="#how">작동 방식</a></li>
+          <li><a href="#products">제품</a></li>
+          <li><a href="#trust">신뢰</a></li>
+          <li><a href="#verify">검증</a></li>
+        </ul>
+      </nav>
+      <a class="header-cta" href="./start/">데모 시작</a>
     </div>
-    <form id="form-join" class="ob-form" role="tabpanel" aria-labelledby="tab-join" novalidate>
-      <label class="field"><span>초대 코드</span><input name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="예: K7Q2MX" required aria-describedby="join-err"></label>
-      <label class="field"><span>내 이름(팀원에게 보임)</span><input name="nick" maxlength="20" autocomplete="nickname" placeholder="예: 김보안" required></label>
-      <p id="join-err" class="err" role="alert"></p>
-      <button class="btn primary big" type="submit">참여하기</button>
-    </form>
-    <form id="form-create" class="ob-form" role="tabpanel" aria-labelledby="tab-create" hidden novalidate>
-      <label class="field"><span>팀 이름</span><input name="team" maxlength="40" placeholder="예: 2학년 3반 안전지킴이" required aria-describedby="create-err"></label>
-      <label class="field"><span>내 이름(팀원에게 보임)</span><input name="nick" maxlength="20" autocomplete="nickname" placeholder="예: 김보안" required></label>
-      <p id="create-err" class="err" role="alert"></p>
-      <button class="btn primary big" type="submit">팀 만들기</button>
-    </form>
-    <p class="ob-foot mode-note"></p>
-  </div>
-</section>
-
-<!-- 본 화면 -->
-<div id="shell" class="shell" hidden>
-  <aside class="sidebar" aria-label="메뉴">
-    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="app-name"></span></div>
-    <button class="team-btn" data-act="team" aria-label="팀 정보 열기"><span class="team-name"></span><span class="role-badge"></span></button>
-    <button class="search-btn" data-act="palette"><span>검색 및 명령</span><kbd>Ctrl K</kbd></button>
-    <nav class="nav" aria-label="보기">
-      <button data-view="all" aria-current="page">전체</button>
-      <button data-view="open">검토 대기</button>
-      <button data-view="mine">내가 올린 것</button>
-      <button data-view="graph">관계 보기</button>
-    </nav>
-    <div class="side-sec"><h2 class="side-h">분류</h2><div class="type-filters"></div></div>
-    <div class="side-bottom">
-      <div class="sync" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="sync-text"></span></div>
-    </div>
-  </aside>
-
-  <header class="topbar">
-    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="team-name"></span></div>
-    <div class="sync small" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="sync-text"></span></div>
-    <button class="icon-btn" data-act="palette" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   </header>
 
-  <main id="list" class="main" tabindex="-1">
-    <div class="mode-banner" hidden></div>
-    <div class="summary" aria-label="요약"></div>
-    <div class="list-head">
-      <h1 class="view-title">전체</h1>
-      <label class="filter-search"><span class="sr">목록에서 찾기</span><input type="search" placeholder="제목, 내용, 태그, 출처에서 찾기" class="q"></label>
-    </div>
-    <div class="chips-mobile type-filters" aria-label="분류 필터"></div>
-    <ul class="items" aria-label="목록"></ul>
-    <div class="empty" hidden></div>
-    <div class="graph" hidden aria-label="관계 보기"></div>
+  <main id="main">
+
+    <!-- ACT I · The Invisible Threat -->
+    <section class="hero tone-dark" id="top" data-tone="dark" aria-labelledby="hero-title">
+      <div class="wrap hero__inner">
+        <div class="pause" aria-hidden="true"><span class="pause__bar"></span><span class="pause__dot"></span></div>
+        <p class="hero__sub"><span class="hero__name">BEFORE</span><span class="hero__sep" aria-hidden="true">·</span><span lang="en">Human-Centered Cyber Defense</span></p>
+        <h1 id="hero-title" class="hero__title">클릭하기 전에,<br>이해할 권리.</h1>
+        <p class="hero__lede">승인 버튼 앞의 한 박자. 받은 요청과 내 의도를 나란히 놓고, 지금 할 일을 하나로 알려 줘요.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="./start/">데모 시작</a>
+          <a class="btn btn--ghost" href="./deck/">발표 자료</a>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#moment"><span>한 장면에서 시작해요</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+    </section>
+
+    <section class="moment tone-dark" id="moment" data-tone="dark" aria-labelledby="moment-title">
+      <div class="wrap moment__grid">
+        <div class="moment__time reveal">
+          <p class="clock"><span class="sr-only">새벽 2시 14분</span><span class="clock__digits" aria-hidden="true"><span>02</span><span class="clock__colon">:</span><span>14</span></span></p>
+          <p class="moment__caption">새벽, 휴대폰이 한 번 울려요.<br>방금 전에도, 그 전에도.</p>
+        </div>
+
+        <figure class="notif reveal" aria-labelledby="notif-cap">
+          <div class="notif__card">
+            <p class="notif__app"><span class="notif__icon" aria-hidden="true"></span>인증 앱<span class="notif__now">지금</span></p>
+            <p class="notif__title">로그인을 승인하시겠어요?</p>
+            <dl class="notif__meta">
+              <div><dt>서비스</dt><dd>하루마켓 관리자 콘솔</dd></div>
+              <div><dt>위치</dt><dd>해외 · 처음 보는 위치</dd></div>
+              <div><dt>기기</dt><dd>알 수 없는 PC</dd></div>
+              <div><dt>요청</dt><dd>10분 안에 세 번째</dd></div>
+            </dl>
+            <div class="notif__actions" aria-hidden="true"><span>거부</span><span>승인</span></div>
+          </div>
+          <figcaption id="notif-cap" class="training-tag"><span class="training-tag__dot" aria-hidden="true"></span>훈련 시나리오 · 가상 데이터 — ‘하루마켓’은 가상의 쇼핑몰이에요.</figcaption>
+        </figure>
+
+        <div class="moment__question reveal">
+          <h2 id="moment-title" class="moment__q">지금 로그인하려는 사람이,<br>정말 나인가요?</h2>
+          <p class="moment__body">화면에는 승인과 거부, 버튼 두 개뿐이에요.<br>이 요청이 내 의도와 맞는지 묻는 질문은 없어요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT II · The Human Problem -->
+    <section class="problems tone-dark" id="problems" data-tone="dark" aria-labelledby="problems-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">다섯 가지 구조 문제</p>
+          <h2 id="problems-title" class="section-title">사람의 실수가 아니라,<br>판단을 둘러싼 구조의 문제예요.</h2>
+          <p class="section-lede">각 문제마다 출처를 확인한 <strong>사실</strong>, 사실에서 끌어낸 <strong>해석</strong>, 아직 검증하지 않은 <strong>가설</strong>을 나눠 적었어요.</p>
+        </header>
+
+        <div class="context reveal" role="group" aria-label="대한민국의 현실">
+          <div class="context__item">
+            <p class="figure num">2,383<span class="figure__unit">건</span></p>
+            <p class="context__text">2025년 국내 사이버 침해사고 신고. 전년보다 26.3% 늘었어요.</p>
+            <p class="source">출처: 과학기술정보통신부·KISA 「2025년 사이버위협 동향」 · <a href="https://byline.network/2026/01/27-564/" rel="noopener noreferrer">바이라인네트워크 보도(2026.1)</a></p>
+          </div>
+          <div class="context__item">
+            <p class="figure num">1조 2,578<span class="figure__unit">억 원</span></p>
+            <p class="context__text">2025년 보이스피싱 피해액. 통계를 낸 뒤 처음으로 1조 원을 넘었어요.</p>
+            <p class="source">출처: 경찰청 집계 · <a href="https://www.heraldk.com/article/2026012718325212118" rel="noopener noreferrer">헤럴드경제 보도(2026.1.27)</a></p>
+          </div>
+        </div>
+
+        <ol class="problem-list" role="list">
+          <li class="problem reveal" id="p1">
+            <p class="problem__index num" aria-hidden="true">01</p>
+            <div class="problem__head">
+              <h3 class="problem__name">판단 피로</h3>
+              <p class="problem__claim">결정이 쌓일수록, 판단은 지쳐요.</p>
+            </div>
+            <div class="problem__body">
+              <div class="fact">
+                <p class="label label--fact">사실</p>
+                <p class="figure figure--sm num">하루 약 6,000건</p>
+                <p>Microsoft가 관측한 MFA 피로(승인 요청 공세) 공격 수예요.</p>
+                <p class="source">출처: Microsoft Digital Defense Report 2023(관측 2022.7–2023.6) · <a href="https://news.microsoft.com/en-cee/2023/10/12/microsoft-issued-annual-digital-defense-report-espionage-fuels-global-cyberattacks/" rel="noopener noreferrer">Microsoft 발표</a></p>
+                <p>감당할 수 있는 것보다 많은 보안 결정을 요구받으면 결정 피로가 생기고, 체념으로 이어진다고 해요.</p>
+                <p class="source">출처: NIST 연구진, IEEE IT Professional(2016) · <a href="https://www.nist.gov/news-events/news/2016/10/security-fatigue-can-cause-computer-users-feel-hopeless-and-act-recklessly" rel="noopener noreferrer">NIST 발표</a></p>
+              </div>
+              <div class="note"><p class="label">해석</p><p>승인 화면은 ‘승인/거부’만 묻고, 이 요청을 내가 시작했는지는 묻지 않아요.</p></div>
+              <div class="note"><p class="label label--hypo">가설 · 검증 전</p><p>“이 요청을 직접 시작했나요?”를 먼저 물으면, 반복 요청 속 잘못된 승인이 줄어들 수 있어요.</p></div>
+            </div>
+          </li>
+
+          <li class="problem reveal" id="p2">
+            <p class="problem__index num" aria-hidden="true">02</p>
+            <div class="problem__head">
+              <h3 class="problem__name">정보 비대칭</h3>
+              <p class="problem__claim">동의는 받지만, 이해는 전해지지 않아요.</p>
+            </div>
+            <div class="problem__body">
+              <div class="fact">
+                <p class="label label--fact">사실</p>
+                <p class="figure figure--sm num">54.4%</p>
+                <p>서비스를 쓸 때 개인정보 처리 동의 내용을 확인한다는 성인 비율이에요. 청소년은 47.7%였어요.</p>
+                <p class="source">출처: 개인정보보호위원회 「2025 개인정보보호 및 활용조사」 · <a href="https://www.newsis.com/view/NISX20260417_0003595755" rel="noopener noreferrer">뉴시스 보도(2026.4.17)</a></p>
+              </div>
+              <div class="note"><p class="label">해석</p><p>고지와 동의라는 형식은 갖췄지만, 요청의 의미는 사용자에게 닿지 않아요.</p></div>
+              <div class="note"><p class="label label--hypo">가설 · 검증 전</p><p>앱이 하는 일과 요청한 권한을 나란히 보여 주면, 권한의 의미를 더 정확히 이해할 수 있어요.</p></div>
+            </div>
+          </li>
+
+          <li class="problem reveal" id="p3">
+            <p class="problem__index num" aria-hidden="true">03</p>
+            <div class="problem__head">
+              <h3 class="problem__name">대응의 파편화</h3>
+              <p class="problem__claim">무엇을, 어디에, 어떤 순서로. 답이 흩어져 있어요.</p>
+            </div>
+            <div class="problem__body">
+              <div class="fact">
+                <p class="label label--fact">사실</p>
+                <p class="figure figure--sm num">112 · 1332 · 118</p>
+                <p>정부는 피해 신고(경찰 112), 지급정지(금융감독원 1332), 범행 수단 차단(KISA 118)이 나뉘어 있었다고 밝히며 통합 신고 센터를 열었어요.</p>
+                <p class="source">출처: 국무조정실 보도자료(2023.9.26) · <a href="https://m.korea.kr/briefing/pressReleaseView.do?newsId=156592542" rel="noopener noreferrer">정책브리핑</a></p>
+              </div>
+              <div class="note"><p class="label">해석</p><p>창구가 합쳐져도, 지금 내 상황에서 할 일과 순서를 알려 주는 개인 단위 안내는 비어 있어요.</p></div>
+              <div class="note"><p class="label label--hypo">가설 · 검증 전</p><p>노출된 정보의 유형에 따라 할 일이 달라지는 대응 계획이, 조치 누락을 줄일 수 있어요.</p></div>
+            </div>
+          </li>
+
+          <li class="problem reveal" id="p4">
+            <p class="problem__index num" aria-hidden="true">04</p>
+            <div class="problem__head">
+              <h3 class="problem__name">협업의 단절</h3>
+              <p class="problem__claim">처음 본 사람과 대응할 사람이 이어지지 않아요.</p>
+            </div>
+            <div class="problem__body">
+              <div class="fact">
+                <p class="label label--fact">사실</p>
+                <p class="figure figure--sm num">11%</p>
+                <p>모의 피싱 훈련에서 링크를 누른 사용자 가운데 신고한 사람의 비율이에요. 실제 공격이 아닌 모의훈련 데이터예요.</p>
+                <p class="source">출처: Verizon 2024 Data Breach Investigations Report · <a href="https://verizon.com/business/resources/reports/dbir/2024/summary-of-findings/" rel="noopener noreferrer">Verizon 요약</a></p>
+              </div>
+              <div class="note"><p class="label">해석</p><p>공격의 첫 흔적을 가진 직원과 대응 권한을 가진 보안팀 사이가 끊겨 있어요.</p></div>
+              <div class="note"><p class="label label--hypo">가설 · 검증 전</p><p>‘거부하고 보안팀에 알리기’를 한 번의 행동으로 묶으면, 의심 요청이 보안팀까지 더 자주 전해질 수 있어요.</p></div>
+            </div>
+          </li>
+
+          <li class="problem reveal" id="p5">
+            <p class="problem__index num" aria-hidden="true">05</p>
+            <div class="problem__head">
+              <h3 class="problem__name">피해의 연쇄성</h3>
+              <p class="problem__claim">열쇠 하나가, 수천만 건의 고객 정보로 번져요.</p>
+            </div>
+            <div class="problem__body">
+              <div class="fact">
+                <p class="label label--fact">사실</p>
+                <p class="figure figure--sm num">3,367만 건</p>
+                <p>퇴사자가 관리하던 인증 서명키 하나로, 정상 로그인 없이 접근해 유출된 이름·이메일 건수예요(쿠팡 사고, 잠정 결과).</p>
+                <p class="source">출처: 과학기술정보통신부 민관합동조사단 잠정 결과(2026.2.10) · <a href="https://mobile.newsis.com/view/NISX20260210_0003510149" rel="noopener noreferrer">뉴시스 보도</a></p>
+              </div>
+              <div class="note"><p class="label">해석</p><p>직원 한 사람의 승인 하나는, 기업과 고객으로 이어지는 연쇄의 첫 고리일 수 있어요.</p></div>
+              <div class="note"><p class="label label--hypo">가설 · 검증 전</p><p>요청에서 잠재 피해까지를 관계로 보여 주면, 어디까지 번질 수 있는지 더 빨리 판단할 수 있어요.</p></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ACT III · Introducing BEFORE -->
+    <section class="turn" id="before" data-tone="light" aria-labelledby="turn-title">
+      <div class="wrap turn__inner reveal">
+        <div class="pause pause--still" aria-hidden="true"><span class="pause__bar"></span><span class="pause__dot"></span></div>
+        <h2 id="turn-title" class="turn__title">그래서, BEFORE.</h2>
+        <p class="turn__lede">누르기 전에 한 박자 멈추고, 요청이 무엇을 뜻하는지 이해하게 돕는 사람 중심 사이버 방어예요.</p>
+      </div>
+    </section>
+
+    <section class="how" id="how" data-tone="light" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">작동 방식</p>
+          <h2 id="how-title" class="section-title">멈추고, 이해하고,<br>대응하고, 회복해요.</h2>
+        </header>
+
+        <ol class="flow" role="list">
+          <li class="flow__step reveal">
+            <p class="flow__en" lang="en">PREVENT</p>
+            <h3 class="flow__ko">예방</h3>
+            <p>받은 요청과 내가 하던 일을 비교해요. 결과는 의미 한 문장, 질문 하나, 권장 행동 하나.</p>
+          </li>
+          <li class="flow__step reveal">
+            <p class="flow__en" lang="en">UNDERSTAND</p>
+            <h3 class="flow__ko">이해</h3>
+            <p>하나의 사건이 어디까지 이어질 수 있는지 관계로 보여 줘요. 확인된 것, 의심, 가능성을 나눠요.</p>
+          </li>
+          <li class="flow__step reveal">
+            <p class="flow__en" lang="en">RESPOND</p>
+            <h3 class="flow__ko">대응</h3>
+            <p>이미 알려 준 정보의 ‘유형’에 따라 할 일이 달라져요. 공식 창구는 확인된 곳만 연결해요.</p>
+          </li>
+          <li class="flow__step reveal">
+            <p class="flow__en" lang="en">RECOVER</p>
+            <h3 class="flow__ko">회복</h3>
+            <p>직원과 보안팀이 같은 사건을 보며 조치를 보고하고, 검증하고, 끝까지 닫아요.</p>
+          </li>
+        </ol>
+
+        <div class="compare reveal" role="group" aria-labelledby="compare-title">
+          <h3 id="compare-title" class="compare__title">핵심은 비교 하나예요. 요청이 말하는 것과, 내가 하려던 것.</h3>
+          <div class="compare__grid">
+            <div class="compare__col">
+              <p class="compare__label">요청이 말하는 것</p>
+              <ul class="compare__list" role="list">
+                <li>로그인 승인 요청</li>
+                <li>오전 2:14</li>
+                <li>해외 · 처음 보는 위치</li>
+                <li>10분 안에 세 번째</li>
+              </ul>
+            </div>
+            <div class="compare__vs" aria-hidden="true"><span>≠</span></div>
+            <div class="compare__col">
+              <p class="compare__label">내가 하려던 것</p>
+              <p class="compare__answer">“안 했어요.”</p>
+              <p class="compare__hint">로그인을 시도한 적이 없어요.</p>
+            </div>
+          </div>
+          <div class="verdict">
+            <p class="state state--caution"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3 18 17H2z"/><path d="M10 8.5v3.8M10 14.6v.1"/></svg>의도와 다름</p>
+            <dl class="verdict__list">
+              <div><dt>의미</dt><dd>누군가 내 비밀번호로 하루마켓 관리자 콘솔에 로그인하려는 중일 수 있어요.</dd></div>
+              <div><dt>질문 하나</dt><dd>최근 이 비밀번호를 다른 사이트나 링크에 입력한 적이 있나요?</dd></div>
+              <div><dt>행동 하나</dt><dd><strong>승인하지 말고 거부한 뒤, 보안팀에 알리기</strong></dd></div>
+            </dl>
+            <p class="verdict__fine">짧은 시간에 반복되는 요청은 승인을 지치게 만드는 공격 수법이에요. BEFORE는 “안전합니다”라고 말하지 않아요. 위험 신호를 찾지 못하면, 찾지 못했다고만 말해요.</p>
+          </div>
+          <p class="training-tag training-tag--light"><span class="training-tag__dot" aria-hidden="true"></span>훈련 시나리오 · 가상 데이터 · 규칙 기반 분석 예시</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV · Two products -->
+    <section class="products" id="products" data-tone="light" aria-labelledby="products-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">두 제품, 하나의 사건</p>
+          <h2 id="products-title" class="section-title">휴대폰의 직원과 PC의 보안팀이,<br>같은 사건을 함께 봐요.</h2>
+          <p class="section-lede">두 제품은 하나의 데이터베이스를 함께 쓰도록 설계했어요. 휴대폰에서 보고하면 PC에 나타나고, PC에서 보낸 대응 계획이 휴대폰에 도착해요. 실제 동기화 시험 결과는 아래 ‘검증’에 있어요.</p>
+        </header>
+
+        <div class="product" role="group" aria-labelledby="mobile-title">
+          <div class="product__head reveal">
+            <p class="product__tag">직원 · 휴대폰</p>
+            <h3 id="mobile-title" class="product__name">BEFORE Mobile</h3>
+            <p class="product__desc">한 손으로, 짧게. 받은 요청을 검토하고, 보안팀에 보고하고, 도착한 대응 계획을 따라 조치를 알려요.</p>
+            <a class="text-link" href="./m/">BEFORE Mobile 열기</a>
+          </div>
+          <div class="strip" tabindex="0" role="region" aria-label="BEFORE Mobile 화면 여섯 장, 가로로 넘겨 보기">
+            <ol class="strip__list" role="list">
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-review.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-review.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 검토하기 화면: 받은 요청의 유형과 지금 하려던 일을 고르는 단계">
+                  </div>
+                  <figcaption><span class="num">1</span> 검토 — 무엇을 받았고, 무엇을 하려던 중인가요</figcaption>
+                </figure>
+              </li>
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-result.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-result.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 결과 화면: 의미 한 문장, 질문 하나, 권장 행동 하나">
+                  </div>
+                  <figcaption><span class="num">2</span> 결과 — 의미, 질문, 행동 하나씩</figcaption>
+                </figure>
+              </li>
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-exposure.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-exposure.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 노출 정보 화면: 실제 값 대신 정보의 유형만 고르는 선택지">
+                  </div>
+                  <figcaption><span class="num">3</span> 노출 정보 — 값이 아니라 ‘유형’만</figcaption>
+                </figure>
+              </li>
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-report.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-report.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 보고 화면: 보안팀에 보낸 사건과 저장 상태">
+                  </div>
+                  <figcaption><span class="num">4</span> 보고 — 보안팀에 보내고 저장 상태 확인</figcaption>
+                </figure>
+              </li>
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-plan.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-plan.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 대응 계획 화면: 보안팀이 보낸 할 일 목록">
+                  </div>
+                  <figcaption><span class="num">5</span> 대응 계획 — 직접 한 뒤 ‘했어요’</figcaption>
+                </figure>
+              </li>
+              <li class="strip__item reveal">
+                <figure class="phone">
+                  <div class="phone__screen shot">
+                    <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">m-verified.png</span></div>
+                    <img class="shot__img" src="./assets/screens/m-verified.png" width="390" height="844" loading="lazy" decoding="async" alt="BEFORE Mobile 검증 완료 화면: 보안팀이 조치를 확인하고 사건을 닫은 상태">
+                  </div>
+                  <figcaption><span class="num">6</span> 검증 완료 — 보안팀이 확인하고 닫아요</figcaption>
+                </figure>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="product product--command" role="group" aria-labelledby="command-title">
+          <div class="product__head reveal">
+            <p class="product__tag">보안 담당자 · PC</p>
+            <h3 id="command-title" class="product__name">BEFORE Command</h3>
+            <p class="product__desc">상황에서 결정까지. 새 사건을 실시간으로 받고, 관계를 이해하고, 대응 계획을 보내고, 직원의 조치를 검증해요.</p>
+            <a class="text-link" href="./command/">BEFORE Command 열기</a>
+          </div>
+
+          <div class="viewer reveal">
+            <div class="tabs" role="tablist" aria-label="BEFORE Command 화면 고르기">
+              <button class="tab" role="tab" id="tab-c-new" aria-controls="panel-c-new" aria-selected="true" type="button">새 사건 도착</button>
+              <button class="tab" role="tab" id="tab-c-detail" aria-controls="panel-c-detail" aria-selected="false" tabindex="-1" type="button">사건 상세</button>
+              <button class="tab" role="tab" id="tab-c-graph" aria-controls="panel-c-graph" aria-selected="false" tabindex="-1" type="button">관계망</button>
+              <button class="tab" role="tab" id="tab-c-plan" aria-controls="panel-c-plan" aria-selected="false" tabindex="-1" type="button">대응 계획</button>
+              <button class="tab" role="tab" id="tab-c-timeline" aria-controls="panel-c-timeline" aria-selected="false" tabindex="-1" type="button">타임라인</button>
+              <button class="tab" role="tab" id="tab-c-overview" aria-controls="panel-c-overview" aria-selected="false" tabindex="-1" type="button">현황</button>
+            </div>
+
+            <div class="desktop">
+              <div class="desktop__bar" aria-hidden="true"><span class="desktop__dots"><i></i><i></i><i></i></span><span class="desktop__url">BEFORE Command</span></div>
+              <div class="desktop__panels">
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-new" aria-labelledby="tab-c-new" tabindex="0">
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-new.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-new.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 사건 목록: 직원이 보고한 새 사건이 맨 위에 도착한 화면">
+                </div>
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-detail" aria-labelledby="tab-c-detail" tabindex="0" hidden>
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-detail.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-detail.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 사건 상세: 분석 요약, 신호, 불확실성을 보여 주는 분할 화면">
+                </div>
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-graph" aria-labelledby="tab-c-graph" tabindex="0" hidden>
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-graph.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-graph.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 관계망: 요청, 신호, 노출 정보, 잠재 피해, 조치, 검증의 연결">
+                </div>
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-plan" aria-labelledby="tab-c-plan" tabindex="0" hidden>
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-plan.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-plan.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 대응 계획: 제안된 과제를 고르고 고쳐서 직원에게 보내는 화면">
+                </div>
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-timeline" aria-labelledby="tab-c-timeline" tabindex="0" hidden>
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-timeline.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-timeline.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 타임라인: 보고, 확인, 계획 전달, 조치 보고, 검증의 기록">
+                </div>
+                <div class="desktop__screen shot" role="tabpanel" id="panel-c-overview" aria-labelledby="tab-c-overview" tabindex="0" hidden>
+                  <div class="shot__ph" aria-hidden="true"><span class="shot__ph-title">화면 준비 중</span><span class="shot__ph-file">c-overview.png</span></div>
+                  <img class="shot__img" src="./assets/screens/c-overview.png" width="1440" height="900" loading="lazy" decoding="async" alt="BEFORE Command 현황: 실제 데이터로 계산한 상태별 사건 수와 대기 항목">
+                </div>
+              </div>
+            </div>
+            <p class="viewer__note">화면은 모두 훈련 시나리오의 가상 데이터예요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="graph-sec" id="graph" data-tone="light" aria-labelledby="graph-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">관계로 이해하기</p>
+          <h2 id="graph-title" class="section-title">요청 하나가 어디까지<br>이어질 수 있는지 보여 줘요.</h2>
+          <p class="section-lede">확인된 것과 의심되는 것, 아직 일어나지 않은 가능성을 선의 모양으로 구분해요. 증거 없이 ‘유출’이라고 쓰지 않아요.</p>
+        </header>
+
+        <figure class="graph reveal" aria-labelledby="graph-cap">
+          <div class="graph__scroll" tabindex="0" role="region" aria-label="관계망 예시, 가로로 넘겨 보기">
+            <svg class="graph__svg" viewBox="0 0 1120 330" role="img" aria-labelledby="g-title g-desc" focusable="false">
+              <title id="g-title">관계망 예시 — 로그인 승인 요청 한 건</title>
+              <desc id="g-desc">로그인 승인 요청이 의도와 다르다는 신호로 이어지고, 계정 비밀번호가 노출됐을 수 있다는 의심으로 이어져요. 노출되면 계정 탈취와 내부 자료 접근이 가능해질 수 있어요(가능성). 이를 막기 위한 조치는 비밀번호 변경과 세션 종료이고, 보안 담당자가 확인해요.</desc>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="g-arrow"/></marker>
+              </defs>
+              <!-- 열 제목 -->
+              <g class="g-col">
+                <text x="85" y="34">요청</text>
+                <text x="270" y="34">신호</text>
+                <text x="455" y="34">노출 정보</text>
+                <text x="650" y="34">잠재 피해</text>
+                <text x="845" y="34">대응 조치</text>
+                <text x="1030" y="34">검증</text>
+              </g>
+              <!-- 연결 -->
+              <g class="g-edges">
+                <path class="g-edge g-edge--solid" d="M160 175 H195" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--dashed" d="M345 175 H380" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--dotted" d="M530 175 C 552 175, 552 110, 575 110" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--dotted" d="M530 175 C 552 175, 552 240, 575 240" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--solid" d="M725 110 C 748 110, 748 175, 770 175" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--solid" d="M725 240 C 748 240, 748 175, 770 175" marker-end="url(#arrow)"/>
+                <path class="g-edge g-edge--solid" d="M920 175 H955" marker-end="url(#arrow)"/>
+              </g>
+              <!-- 관계 라벨 -->
+              <g class="g-elabel">
+                <text x="178" y="292">비교함</text>
+                <text x="362" y="292">입력했을 수 있음</text>
+                <text x="552" y="292">노출되면 가능</text>
+                <text x="748" y="292">막기 위한 조치</text>
+                <text x="938" y="292">확인함</text>
+              </g>
+              <!-- 노드 -->
+              <g class="g-node g-node--confirmed"><rect x="10" y="143" width="150" height="64" rx="6"/><text x="85" y="170" class="g-k">로그인 승인</text><text x="85" y="192" class="g-v">요청</text></g>
+              <g class="g-node g-node--confirmed"><rect x="195" y="143" width="150" height="64" rx="6"/><text x="270" y="170" class="g-k">의도와 다름</text><text x="270" y="192" class="g-v">“안 했어요”</text></g>
+              <g class="g-node g-node--suspected"><rect x="380" y="143" width="150" height="64" rx="6"/><text x="455" y="170" class="g-k">계정 비밀번호</text><text x="455" y="192" class="g-v">의심</text></g>
+              <g class="g-node g-node--potential"><rect x="575" y="78" width="150" height="64" rx="6"/><text x="650" y="105" class="g-k">계정 탈취</text><text x="650" y="127" class="g-v">가능성</text></g>
+              <g class="g-node g-node--potential"><rect x="575" y="208" width="150" height="64" rx="6"/><text x="650" y="235" class="g-k">내부 자료 접근</text><text x="650" y="257" class="g-v">가능성</text></g>
+              <g class="g-node g-node--task"><rect x="770" y="143" width="150" height="64" rx="6"/><text x="845" y="170" class="g-k">비밀번호 변경</text><text x="845" y="192" class="g-v">세션 종료</text></g>
+              <g class="g-node g-node--done"><rect x="955" y="143" width="150" height="64" rx="6"/><text x="1030" y="170" class="g-k">보안 담당자</text><text x="1030" y="192" class="g-v">✓ 확인함</text></g>
+            </svg>
+          </div>
+          <figcaption id="graph-cap" class="graph__legend">
+            <span class="legend-item"><svg viewBox="0 0 44 20" aria-hidden="true" focusable="false"><rect class="lg-confirmed" x="1" y="3" width="26" height="14" rx="3"/><path class="lg-line lg-line--solid" d="M28 10h15"/></svg>확인됨 — 실선과 채움</span>
+            <span class="legend-item"><svg viewBox="0 0 44 20" aria-hidden="true" focusable="false"><rect class="lg-suspected" x="1" y="3" width="26" height="14" rx="3"/><path class="lg-line lg-line--dashed" d="M28 10h15"/></svg>의심 — 점선</span>
+            <span class="legend-item"><svg viewBox="0 0 44 20" aria-hidden="true" focusable="false"><rect class="lg-potential" x="1" y="3" width="26" height="14" rx="3"/><path class="lg-line lg-line--dotted" d="M28 10h15"/></svg>잠재 피해 — 점, ‘가능성’ 라벨</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ACT V · Trust -->
+    <section class="trust" id="trust" data-tone="light" aria-labelledby="trust-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">설계로 지키는 신뢰</p>
+          <h2 id="trust-title" class="section-title">믿을 수 있어야,<br>쓰일 수 있어요.</h2>
+          <p class="section-lede">아래는 설계 원칙이에요. 실제로 지켜지는지는 ‘검증’의 시험 결과로만 말해요.</p>
+        </header>
+
+        <div class="trust__grid">
+          <ul class="principles" role="list">
+            <li class="principle reveal">
+              <h3>역할은 서버가 정해요</h3>
+              <p>직원인지 보안 담당자인지는 서버의 구성원 기록만 근거로 해요. 화면이 보낸 역할 값은 믿지 않아요.</p>
+            </li>
+            <li class="principle reveal">
+              <h3>볼 수 있는 범위를 데이터베이스가 막아요</h3>
+              <p>행 단위 접근 제어(RLS)로 직원은 자기가 보고한 사건만, 보안 담당자는 자기 조직의 사건만 봐요. 쓰기는 규칙을 검사하는 서버 함수로만 해요.</p>
+            </li>
+            <li class="principle reveal">
+              <h3>비밀 키는 앱에 두지 않아요</h3>
+              <p>브라우저에는 공개용 키만 있어요. 관리자 키와 데이터베이스 비밀번호는 저장소와 화면 어디에도 넣지 않아요.</p>
+            </li>
+            <li class="principle reveal">
+              <h3>정보는 ‘유형’만 받아요</h3>
+              <p>실제 비밀번호, 인증번호, 주민등록번호, 계좌·카드번호는 입력받지도 저장하지도 않아요. 자유 입력은 저장 전에 번호 형태를 ●●●로 가려요.</p>
+            </li>
+            <li class="principle reveal">
+              <h3>판정하지 않고, 근거를 보여 줘요</h3>
+              <p>“안전합니다” 대신 찾은 신호와 불확실성을 그대로 보여 줘요. 내용을 외부 AI로 보내지 않는 규칙 기반 분석이에요.</p>
+            </li>
+          </ul>
+
+          <aside class="notyet reveal" aria-labelledby="notyet-title">
+            <h3 id="notyet-title" class="notyet__title">아직 하지 않은 것</h3>
+            <ul role="list">
+              <li><strong>외부 보안 감사</strong> 독립된 전문가의 점검을 받지 않았어요.</li>
+              <li><strong>법률 검토</strong> 개인정보 관련 법률 검토를 받지 않았어요.</li>
+              <li><strong>사용자 연구</strong> 실제 사용자를 대상으로 효과를 측정하지 않았어요. 위의 가설은 모두 검증 전이에요.</li>
+              <li><strong>접근성 전문 평가</strong> 자동 검사 도구로만 확인하고 있어요. 접근성 기준 전체를 지킨다고 말하지 않아요.</li>
+              <li><strong>실제 조직 운영</strong> 실제 회사에서 운영해 본 적이 없어요. 모든 시연은 가상 훈련 데이터예요.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="verify" id="verify" data-tone="light" aria-labelledby="verify-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker">검증</p>
+          <h2 id="verify-title" class="section-title">검증한 만큼만 말해요.</h2>
+          <p class="section-lede">아래 숫자는 저장소의 시험 결과 파일을 그대로 읽어 와요. 이 페이지에 직접 적은 숫자는 없어요. 아직 돌리지 않은 시험은 ‘측정 전’으로 보여요.</p>
+        </header>
+        <div class="results reveal">
+          <p class="results__meta" id="results-meta" role="status">시험 결과를 불러오는 중이에요…</p>
+          <div class="results__table-wrap" tabindex="0" role="region" aria-labelledby="verify-title">
+            <table class="results__table">
+              <caption class="sr-only">시험 결과 — 시험 이름, 결과, 환경, 상태</caption>
+              <thead><tr><th scope="col">시험</th><th scope="col">결과</th><th scope="col">환경</th><th scope="col">상태</th></tr></thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+          <noscript><p class="results__meta">시험 결과를 보려면 자바스크립트가 필요해요.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="demo" data-tone="light" aria-labelledby="closing-title">
+      <div class="wrap closing__inner reveal">
+        <div class="pause pause--still" aria-hidden="true"><span class="pause__bar"></span><span class="pause__dot"></span></div>
+        <h2 id="closing-title" class="closing__title">하나의 사건을,<br>처음부터 끝까지.</h2>
+        <p class="closing__lede">휴대폰과 PC 두 화면으로 직접 따라가 보세요. 모든 데이터는 가상 훈련용이에요.</p>
+        <div class="cta-row cta-row--center">
+          <a class="btn btn--primary" href="./start/">데모 시작</a>
+          <a class="btn btn--secondary" href="./deck/">발표 자료</a>
+        </div>
+        <p class="closing__message" lang="en">Protecting human judgment in the age of AI.</p>
+      </div>
+    </section>
   </main>
 
-  <section class="detail" aria-label="자세히"></section>
-
-  <nav class="tabbar" aria-label="하단 메뉴">
-    <button data-view="all" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>목록</span></button>
-    <button data-view="open"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>검토 대기</span></button>
-    <button data-view="graph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l8 1M7.5 8l2 8M16.5 10l-5 6"/></svg><span>관계</span></button>
-    <button data-act="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="10" r="2.4"/><path d="M15.5 14.6c2.3 0 4.2 1.4 5 4"/></svg><span>팀</span></button>
-  </nav>
-
-  <button class="fab" data-act="new" aria-label="새 제보 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fab-label">새 제보</span></button>
-</div>
-
-<!-- 새 항목 작성 -->
-<dialog id="composer" class="sheet" aria-labelledby="cmp-title">
-  <form method="dialog" class="sheet-body" novalidate>
-    <div class="sheet-head"><h2 id="cmp-title">새 제보</h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <fieldset class="field"><legend>분류 <b class="req" aria-hidden="true">*</b></legend><div class="chip-radios types-radio"></div></fieldset>
-    <label class="field"><span>제목 <b class="req" aria-hidden="true">*</b></span><input name="title" maxlength="120" required placeholder="예: 택배 주소 확인 문자" aria-describedby="title-cnt title-err"><small id="title-cnt" class="cnt">0 / 120</small></label>
-    <p id="title-err" class="err" role="alert"></p>
-    <label class="field"><span>내용</span><textarea name="body" maxlength="2000" rows="4" placeholder="받은 문자나 메시지를 그대로 붙여넣으세요. 내 이름, 전화번호, 주소는 지워 주세요." aria-describedby="body-cnt"></textarea><small id="body-cnt" class="cnt">0 / 2000</small></label>
-    <p id="risk-live" class="risk-live" aria-live="polite"></p>
-    <fieldset class="field"><legend>심각도</legend><div class="seg sev-radio"></div></fieldset>
-    <details class="more">
-      <summary>출처와 확실도 추가 <span class="muted">(신뢰도를 높여요)</span></summary>
-      <label class="field"><span>출처 이름</span><input name="source_name" maxlength="80" placeholder="예: 경찰청 보도자료, 직접 받은 문자"></label>
-      <label class="field"><span>출처 링크</span><input name="source_url" type="url" maxlength="500" inputmode="url" placeholder="https://" aria-describedby="url-err"></label>
-      <p id="url-err" class="err" role="alert"></p>
-      <label class="field"><span>확인한 날짜</span><input name="observed_at" type="date"></label>
-      <fieldset class="field"><legend>확실도</legend><div class="conf-radio"></div></fieldset>
-      <label class="field"><span>태그 <span class="muted">(쉼표로 구분, 최대 8개)</span></span><input name="tags" maxlength="200" placeholder="예: 택배사칭, 학교"></label>
-    </details>
-    <div class="sheet-foot"><span class="muted kbd-hint">Ctrl + Enter로 올리기</span><button class="btn primary big" type="submit" value="ok">올리기</button></div>
-  </form>
-</dialog>
-
-<!-- 팀 정보 -->
-<dialog id="team" class="sheet" aria-labelledby="team-title">
-  <div class="sheet-body">
-    <div class="sheet-head"><h2 id="team-title" class="team-name"></h2><button type="button" class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="invite"><span class="muted">초대 코드</span><strong class="code"></strong><button class="btn" data-act="copy-code">복사</button><button class="btn" data-act="share-code" hidden>공유</button></div>
-    <p class="muted small-text">이 코드를 아는 사람만 팀 정보를 볼 수 있어요. 코드는 팀원에게만 알려주세요.</p>
-    <h3 class="sec-h">팀원</h3>
-    <ul class="members"></ul>
-    <h3 class="sec-h">이 기기</h3>
-    <div class="row-btns"><button class="btn" data-act="install" hidden>앱으로 설치</button><button class="btn danger" data-act="leave">이 기기에서 나가기</button></div>
-    <p class="muted small-text install-hint"></p>
-  </div>
-</dialog>
-
-<!-- 검색 및 명령 -->
-<dialog id="palette" class="palette" aria-label="검색 및 명령">
-  <div class="pal-box">
-    <input class="pal-q" type="search" placeholder="찾거나 명령하기…" aria-label="검색어" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
-    <ul id="pal-list" class="pal-list" role="listbox"></ul>
-  </div>
-</dialog>
-
-<div class="toasts" role="status" aria-live="polite"></div>
+  <footer class="site-footer" data-tone="dark">
+    <div class="wrap site-footer__grid">
+      <div class="site-footer__brand">
+        <p class="brand brand--footer"><svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="13" y="12" width="9" height="40" rx="2.5"/><circle cx="42" cy="32" r="10"/></svg><span class="brand__word">BEFORE</span></p>
+        <p class="site-footer__slogan">클릭하기 전에, 이해할 권리.</p>
+        <p class="site-footer__message" lang="en">Protecting human judgment in the age of AI.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="사이트 전체 링크">
+        <div>
+          <h2 class="site-footer__h">제품</h2>
+          <ul role="list">
+            <li><a href="./m/">BEFORE Mobile</a></li>
+            <li><a href="./command/">BEFORE Command</a></li>
+            <li><a href="./start/">시연 시작</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__h">자료</h2>
+          <ul role="list">
+            <li><a href="./deck/">발표 자료</a></li>
+            <li><a href="./prd/">기획서(PRD)</a></li>
+            <li><a href="https://github.com/ovisofficial/before-security" rel="noopener noreferrer">GitHub 저장소</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__h">이전 버전</h2>
+          <ul role="list">
+            <li><a href="./v1/">한번더 (v1)</a></li>
+            <li><a href="./legacy/netlify-before-deck/">이전 발표 (Netlify 제출본)</a></li>
+            <li><a href="./legacy/before-prototype/">BEFORE 첫 프로토타입</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="wrap site-footer__fine">
+      <p>시연에 나오는 회사(하루마켓)와 인물은 모두 가상이에요. 이 페이지의 통계는 출처를 밝힌 공개 자료이고, BEFORE의 효과는 아직 측정하지 않았어요.</p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>시연 시작 · BEFORE</title>
+  <meta name="description" content="BEFORE 라이브 시연 진입 화면: PC에서는 BEFORE Command, 휴대폰에서는 BEFORE Mobile을 열어요. 서버 없이 한 브라우저에서 보여 주는 백업 모드도 있어요. 모든 데이터는 가상 훈련용이에요.">
+  <meta name="theme-color" content="#F7F5F0">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="시연 시작 · BEFORE">
+  <meta property="og:description" content="PC는 BEFORE Command, 휴대폰은 BEFORE Mobile. 하나의 가상 사건을 처음부터 끝까지.">
+  <meta property="og:image" content="../assets/og.png">
+  <link rel="icon" href="../shared/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../shared/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./start.css">
+  <script src="../shared/vendor/qrcode.js" defer></script>
+  <script type="module" src="./start.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="top">
+    <a class="brand" href="../" aria-label="BEFORE 소개 페이지로">
+      <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="13" y="12" width="9" height="40" rx="2.5"/><circle cx="42" cy="32" r="10"/></svg>
+      <span class="brand__word">BEFORE</span>
+    </a>
+    <p class="top__tag"><span class="dot-dashed" aria-hidden="true"></span>훈련 시나리오 · 가상 데이터</p>
+  </header>
+
+  <main id="main" class="start">
+    <h1 class="start__title">이 기기는 무엇인가요?</h1>
+    <p class="start__lede">하나의 가상 사건을, 두 기기로 처음부터 끝까지 보여 줘요.</p>
+
+    <div class="start__grid">
+      <nav class="choices" aria-label="기기별 시작">
+        <a class="choice" href="../command/">
+          <span class="choice__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><rect x="5" y="9" width="38" height="25" rx="2.5"/><path d="M18 40h12M24 34v6"/></svg>
+          </span>
+          <span class="choice__text">
+            <span class="choice__title">이 기기는 PC</span>
+            <span class="choice__role">보안 담당자 — BEFORE Command 열기</span>
+          </span>
+          <span class="choice__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="choice" href="../m/">
+          <span class="choice__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><rect x="14" y="4" width="20" height="40" rx="3.5"/><path d="M21.5 38.5h5"/></svg>
+          </span>
+          <span class="choice__text">
+            <span class="choice__title">이 기기는 휴대폰</span>
+            <span class="choice__role">직원 — BEFORE Mobile 열기</span>
+          </span>
+          <span class="choice__arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+
+      <section class="qr" aria-labelledby="qr-title">
+        <h2 id="qr-title" class="qr__title">휴대폰 카메라로 찍기</h2>
+        <div class="qr__code" id="qr-code" role="img" aria-label="BEFORE Mobile 주소 QR 코드를 만드는 중이에요"></div>
+        <p class="qr__url" id="qr-url"><a href="../m/">BEFORE Mobile 주소</a></p>
+        <p class="qr__warn" id="qr-warn" hidden>지금 주소는 이 컴퓨터 안에서만 열려요. 휴대폰에서는 배포된 주소로 접속하세요.</p>
+      </section>
+    </div>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="steps__title">시연 순서</h2>
+      <ol class="steps__list" role="list">
+        <li><span class="steps__n" aria-hidden="true">1</span><p><strong>PC</strong>에서 BEFORE Command를 열고 훈련 조직을 만들어요.</p></li>
+        <li><span class="steps__n" aria-hidden="true">2</span><p><strong>휴대폰</strong>으로 QR을 찍고, Command에 보이는 직원 초대 코드로 참여해요.</p></li>
+        <li><span class="steps__n" aria-hidden="true">3</span><p>휴대폰에서 ‘로그인 승인 요청(새벽 2:14)’을 검토하고 <strong>‘안 했어요’ → 보안팀에 보고</strong>해요.</p></li>
+        <li><span class="steps__n" aria-hidden="true">4</span><p>PC에 도착한 사건에서 관계망을 보고 <strong>대응 계획을 보내요</strong>. 휴대폰에서 ‘했어요’를 누르면 PC 타임라인이 바뀌어요.</p></li>
+      </ol>
+    </section>
+
+    <section class="backup" aria-labelledby="backup-title">
+      <div class="backup__head">
+        <p class="backup__tag">서버 연결이 안 될 때</p>
+        <h2 id="backup-title" class="backup__title">백업 모드</h2>
+      </div>
+      <div class="backup__body">
+        <p>주소 끝에 <code>?backend=mock</code>을 붙이면 서버 없이 <strong>이 브라우저 안에서만</strong> 두 앱이 움직여요. 같은 브라우저에서 두 앱을 각각 다른 탭이나 창으로 열면, 브라우저 안의 BroadcastChannel로 서로 바로 이어져요.</p>
+        <p>데이터는 이 브라우저에만 남고, 화면에는 ‘백업 시연 모드 · 서버 미연결 · 이 브라우저 안에서만’이 표시돼요. 휴대폰 화면은 창 폭을 좁혀서 보여 주세요.</p>
+        <div class="backup__links">
+          <a class="backup__link" href="../command/?backend=mock">Command 백업 모드 열기</a>
+          <a class="backup__link" href="../m/?backend=mock">Mobile 백업 모드 열기</a>
+        </div>
+      </div>
+    </section>
+
+    <nav class="back" aria-label="다른 자료">
+      <a href="../deck/">← 발표 자료로 돌아가기</a>
+      <a href="../">BEFORE 소개 페이지</a>
+    </nav>
+  </main>
+  <footer class="foot">
+    <p class="foot__brand"><span class="brand__word">BEFORE</span> · Human-Centered Cyber Defense</p>
+    <p class="foot__slogan">클릭하기 전에, 이해할 권리.</p>
+    <p class="foot__msg" lang="en">Protecting human judgment in the age of AI.</p>
+  </footer>
+</body>
+</html>

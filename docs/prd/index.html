@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko" data-app="command">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'">
+<title>BEFORE 최종 제품 기획서(PRD)</title>
+<meta name="description" content="BEFORE — Human-Centered Cyber Defense. 최종 제품 기획서 PDF·DOCX 내려받기와 30개 섹션 목록.">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+  .skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; z-index: 10; }
+  .eyebrow { color: var(--text-muted); font-size: 14px; letter-spacing: .02em; margin-bottom: 12px; }
+  .mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: .04em; }
+  .mark i { display: inline-block; width: 4px; height: 22px; background: var(--text); border-radius: 1px; }
+  .mark b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; letter-spacing: -0.02em; margin: 8px 0 8px; }
+  .slogan { color: var(--accent); font-weight: 700; font-size: 20px; margin-bottom: 28px; }
+  ol.summary { padding-left: 1.3em; margin: 0 0 28px; } ol.summary li { margin: 6px 0; }
+  .status { border-left: 4px solid var(--state-caution); background: var(--state-caution-bg); color: var(--text); padding: 12px 16px; border-radius: 6px; margin: 0 0 28px; }
+  .dl { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 36px; }
+  .dl a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 6px; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong); color: var(--text); background: var(--surface); }
+  .dl a.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .dl a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  ol.sections { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
+  ol.sections li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  ol.sections span { font-variant-numeric: tabular-nums; color: var(--text-muted); display: inline-block; width: 2.2em; }
+  ol.sections small { color: var(--text-muted); }
+  footer { margin-top: 40px; color: var(--text-muted); font-size: 14px; }
+  @media (max-width: 560px) { ol.sections { columns: 1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<main id="main" class="wrap">
+  <p class="eyebrow"><span class="mark" aria-hidden="true"><i></i><b></b></span> 최종 제품 기획서(PRD) v3.0 · 2026-12-14</p>
+  <h1>BEFORE — Human-Centered Cyber Defense</h1>
+  <p class="slogan">클릭하기 전에, 이해할 권리.</p>
+  <h2 id="summary-h">요약</h2>
+  <p>아래는 제품이 하도록 설계된 일입니다. 실제로 구현·검증된 범위는 문서 13장(구현 근거 파일)과 24·25장(시험 결과)을 따릅니다.</p>
+  <ol class="summary" aria-labelledby="summary-h">
+    <li>직원이 받은 로그인 승인·인증번호 요구·앱 권한·동의·의심 메시지를 원래 의도와 대조해 핵심 의미 하나, 질문 하나, 권장 행동 하나로 보여 줍니다.</li>
+    <li>이상하면 한 번에 보안팀에 알리고, 보안 담당자 PC 화면(BEFORE Command)에 같은 사건이 실시간으로 나타납니다.</li>
+    <li>담당자는 요청부터 잠재 피해 가능성, 조치, 검증까지 이어지는 관계망으로 사건을 파악합니다.</li>
+    <li>실제 개인정보 값 대신 노출된 정보 유형만 고르면 유형별 대응 계획이 만들어지고, 각 과제에는 공식 출처가 붙습니다.</li>
+    <li>직원의 &quot;했어요&quot;와 담당자의 검증을 구분해 기록하며, 서버가 받은 것만 완료로 표시합니다.</li>
+    <li>MVP·프로토타입입니다. 외부 보안 감사, 개인정보 법률 검토, 사용자 실증, 운영 준비가 끝나지 않아 상용 출시 준비는 미완료입니다.</li>
+  </ol>
+  <p class="status" role="note"><strong>검증 상태</strong>: 시험 결과는 문서 24·25장에 결과 파일(갱신 2026-12-14T09:41:56+00:00) 기준으로 표시됩니다. 실행되지 않은 시험은 "미검증"으로 표시하고 숫자를 쓰지 않습니다. 모든 시연 데이터는 가상(하루마켓)입니다.</p>
+  <div class="dl">
+    <a class="primary" href="BEFORE_PRD.pdf" download>PDF 내려받기</a>
+    <a href="BEFORE_PRD.docx" download>DOCX(편집용) 내려받기</a>
+  </div>
+  <h2 id="toc-h">30개 섹션</h2>
+  <ol class="sections" aria-labelledby="toc-h">
+    <li><span>01</span>핵심 요약 <small lang="en">Executive Summary</small></li>
+    <li><span>02</span>문제 정의 <small lang="en">Problem Definition</small></li>
+    <li><span>03</span>조사와 근거 <small lang="en">Research &amp; Evidence</small></li>
+    <li><span>04</span>국가 안보 맥락 <small lang="en">National Security Context</small></li>
+    <li><span>05</span>시장·경쟁 분석 <small lang="en">Market &amp; Competitor Analysis</small></li>
+    <li><span>06</span>제품 비전 <small lang="en">Product Vision</small></li>
+    <li><span>07</span>제품 전략 <small lang="en">Product Strategy</small></li>
+    <li><span>08</span>대상 사용자와 페르소나 <small lang="en">Target Users &amp; Personas</small></li>
+    <li><span>09</span>사용자 과업 <small lang="en">Jobs To Be Done</small></li>
+    <li><span>10</span>사용자 여정 <small lang="en">User Journey Map</small></li>
+    <li><span>11</span>제품 철학 <small lang="en">Product Philosophy</small></li>
+    <li><span>12</span>HCI 원칙 <small lang="en">HCI Principles</small></li>
+    <li><span>13</span>기능 요구사항 <small lang="en">Functional Requirements</small></li>
+    <li><span>14</span>비기능 요구사항 <small lang="en">Non-functional Requirements</small></li>
+    <li><span>15</span>정보 구조 <small lang="en">Information Architecture</small></li>
+    <li><span>16</span>디자인 시스템 <small lang="en">Design System</small></li>
+    <li><span>17</span>인터랙션·모션 <small lang="en">Interaction &amp; Motion Design</small></li>
+    <li><span>18</span>기술 아키텍처 <small lang="en">Technical Architecture</small></li>
+    <li><span>19</span>데이터 모델 <small lang="en">Data Model</small></li>
+    <li><span>20</span>보안·개인정보 <small lang="en">Security &amp; Privacy</small></li>
+    <li><span>21</span>AI 거버넌스 <small lang="en">AI Governance</small></li>
+    <li><span>22</span>접근성 <small lang="en">Accessibility</small></li>
+    <li><span>23</span>위험 분석 <small lang="en">Risk Analysis</small></li>
+    <li><span>24</span>인수 기준과 추적성 <small lang="en">Acceptance Criteria</small></li>
+    <li><span>25</span>품질 검증 <small lang="en">QA &amp; Validation</small></li>
+    <li><span>26</span>배포 전략 <small lang="en">Deployment Strategy</small></li>
+    <li><span>27</span>비즈니스 모델 <small lang="en">Business Model</small></li>
+    <li><span>28</span>제품 로드맵 <small lang="en">Product Roadmap</small></li>
+    <li><span>29</span>한계 <small lang="en">Limitations</small></li>
+    <li><span>30</span>참고 자료 <small lang="en">References</small></li>
+  </ol>
+  <footer>
+    <p><a href="../">BEFORE 소개</a> · <a href="../deck/">발표</a> · <a href="../start/">시연 시작</a></p>
+  </footer>
+</main>
+</body>
+</html>
