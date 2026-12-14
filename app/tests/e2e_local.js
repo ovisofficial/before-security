@@ -21,7 +21,8 @@ async function axe(page, label) {
   // 이 테스트는 '로컬 데모 모드'를 검사합니다: config.js의 Supabase 값을 비워서 보냅니다.
   const fs = require('fs'), path = require('path');
   const localCfg = fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8').replace(/supabaseUrl:\s*'[^']*'/, "supabaseUrl: ''").replace(/supabaseAnonKey:\s*'[^']*'/, "supabaseAnonKey: ''");
-  const pin = c => c.route('**/config.js', r => r.fulfill({ body: localCfg, contentType: 'text/javascript' })).then(() => c);
+  const axeSrc = fs.readFileSync(path.join(__dirname, 'axe.min.js'), 'utf8'); // 배포본에는 테스트 파일이 없으므로 같은 출처 경로로 대신 제공
+  const pin = async c => { await c.route('**/config.js', r => r.fulfill({ body: localCfg, contentType: 'text/javascript' })); await c.route('**/tests/axe.min.js', r => r.fulfill({ body: axeSrc, contentType: 'text/javascript' })); return c; };
   const errors = [];
   const watch = p => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('dialog', d => { if (/alert/i.test(d.message()) || d.type() === 'alert') errors.push('XSS alert 실행됨: ' + d.message()); d.accept(); }); };
 
