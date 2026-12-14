@@ -139,8 +139,8 @@ const scrollTo = (page, sel, block = 'start') => page.evaluate(([s, b]) => {
       await phone.waitForFunction(k => [...document.querySelectorAll('.m-task button')].filter(b => b.textContent.trim().endsWith('했어요')).length < k, before, { timeout: 5000 });
     }
     await pc.waitForFunction(() => /직원 조치 보고/.test(document.querySelector('.det-head')?.textContent || ''), null, { timeout: 6000 });
-    await scrollTo(pc, '#sec-tasks');
-    await pc.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollBy(0, -16); });
+    // 과제 검증이 "지금 할 일" 바로 아래(상세 맨 위)로 옮겨져서, 단계 표시·검증 안내·과제를 한 화면에 담아요
+    await pc.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
     await settle(pc);
     await snap(pc, 'c-timeline');
 

@@ -215,3 +215,17 @@ PWA: manifest(`/m/manifest.webmanifest`, scope `./`), 서비스워커(앱 셸 �
 - **버전**: 과제·노출 정보 변경도 `incidents.version`을 올린다. add_note(협업 메시지)는 사건을 바꾸지 않으므로 올리지 않는다.
 - **추가 도우미·보호**: `before_can_view_profile`(profiles RLS용), 서버 측 개인정보 형태 마스킹(전화·주민번호·카드·이메일 → `●●●`, 규칙 0.2의 2중 방어), audit_events UPDATE/DELETE/TRUNCATE 차단 트리거(DB 소유자 포함), incident_events는 FK 연쇄 삭제만 허용.
 - **한계**: Supabase Realtime의 DELETE 이벤트는 RLS가 적용되지 않아 `incident_exposures`·`memberships` 삭제 시 기본키(uuid·코드)가 다른 조직 구독자에게 갈 수 있다(본문 없음). 자세한 내용은 `supabase/README_v3.md`.
+
+### 공용 코어(`shared/`) — 계약과 다르거나 계약이 정하지 않은 부분
+- **모듈 추가**: `shared/errors.js`(BeforeError·오류 변환), `shared/outbox.js`(전송 대기함·`normalizeReport`), `shared/mask.js`(엔진·데이터 계층 공용 마스킹)로 나눴다. 계약의 이름·동작은 그대로이고 파일만 작게 쪼갰다. 앱 팀용 사용법은 `shared/README.md`.
+- **연결 상태 값**: §6의 `conn`에 `ready`(서버 연결됨 · 구독한 실시간 채널 없음)와 `mock`(Mock 백엔드)을 더했다. 채널 오류·시간 초과는 `error` 대신 `connecting`(자동 재시도 중, 브라우저가 오프라인이면 `offline`)으로 알린다 — 사용자가 할 일이 없고 백오프로 다시 붙기 때문. `ui.connIndicator`는 `error`도 표시할 수 있다.
+- **`reportIncident` 반환**: `{state:'sent', pending:false, queued:false, incident}` 또는 `{state:'pending', pending:true, queued:true, client_request_id, error}`. 다시 보내도 소용없는 오류(validation·forbidden·conflict)는 대기함에 넣지 않고 바로 throw. `outbox`에 `discard(id)`를 더했다. 재시도는 백오프(2초→60초) + `online` 이벤트 + 실시간 재연결 시 즉시.
+- **보고 크기**: `p_request`는 4 KB, `p_analysis`는 8 KB 안에 들도록 긴 문자열부터 줄이고 `truncated:true`를 붙인다(서버 jsonb 크기 검사에 걸려 보고가 통째로 실패하는 것을 막기 위해).
+- **실시간**: `subscribe(orgId, handlers)`에 `resync()` 핸들러를 더했다(재연결 직후 놓친 변경을 다시 읽게). 핸들러 인자는 `{type, eventType, table, new, old, record, row}`이고 DELETE면 `new`가 `null`. 실시간 메시지는 갱신 신호로만 쓴다(DB 기록의 DELETE 비필터 한계 참고).
+- **오프라인 읽기 보조**: `myMemberships()`는 네트워크 오류 때 마지막으로 서버에서 받은 목록을 `cached:true`로 돌려준다(표시용, 권한 판단은 서버). `exposureTypes()`는 네트워크 오류 때 내장 목록(`fallback:true`).
+- **analyzeRequest 입력 확장**: `request.locationMatch`/`deviceMatch`(`'same'|'different'`, 직원이 직접 비교한 답 — 표시 문구 추정보다 우선), `consentItems` 대신 쓸 수 있는 `allAgree:true`. login_approval + initiated에서 `repeatCount ≥ 3`(MFA 피로 신호)도 caution으로 올린다 — 레거시 프로토타입 규칙 이식.
+- **planFor**: 옵션 `max`를 더했고 결과는 항상 `PLAN_MAX_TASKS = 20`개 이하(서버 send_plan 한도). 모든 kind·intent·노출 조합이 `checkPlanTasks`를 통과하는지 단위 테스트로 확인.
+- **관계망 접근성 구조**: `role="img"`는 포커스 가능한 자식을 가질 수 없어서 SVG 루트를 `role="group"`(title·desc)로, 노드를 `role="button"`(roving tabindex, `aria-pressed`)으로, 연결선 층을 `role="img"`(관계 요약 라벨)로 만들었다. 대체 목록 보기(`renderGraphList`)는 버튼 목록(`aria-pressed`)이다.
+- **브랜드**: `symbol.svg`·`wordmark.svg`는 색을 고정(밝은 배경용)하고 어두운 배경용 `*-inverse.svg`를 따로 뒀다. SVG 안의 `prefers-color-scheme`는 `<img>`에서 페이지 테마와 어긋날 수 있어서. `favicon.svg`만 다크 대응을 넣었다. 인라인용 `ui.brandMark()`는 CSS 토큰 색을 따른다.
+- **Mock**: 브라우저에서는 `navigator.onLine`을 따라 쓰기를 `network` 오류로 막고 보고는 대기함에 넣는다(읽기는 그대로 — 같은 브라우저 저장소라서). `?as=<이름>`으로 탭마다 다른 사용자, `?mocknet=off`로 네트워크 흉내 끔.
+- **테스트 실행**: Node 22의 `node --test tests/unit/`가 폴더를 모듈로 해석하므로 `tests/unit/package.json`(main) + `tests/unit/index.js`(모든 `*.test.mjs` 불러오기)를 뒀다. Node에서 `shared/*.js`를 ES 모듈로 불러오도록 `shared/package.json`(`"type":"module"`)을 뒀다. 브라우저 점검은 `tests/e2e/shared_ui_mock.js`(자체 정적 서버 + CSP 헤더, `tools/dev_server.sh`의 고정 경로를 쓰지 않음).

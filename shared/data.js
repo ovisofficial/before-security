@@ -297,6 +297,12 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
     mode: 'supabase',
     ready,
     get uid() { return uid; },
+    /** 시연 신원 새로 만들기: 익명 세션을 이 브라우저에서만 끝내요. 호출한 쪽이 새로 고치면 새 익명 사용자로 시작해요. */
+    async resetIdentity() {
+      const c = await getClient();
+      try { await c.auth.signOut({ scope: 'local' }); } catch (e) { console.warn(e); }
+      readyP = null; uid = null; authed = false;
+    },
     status,
     onStatus(cb) { statusListeners.add(cb); try { cb(status()); } catch (e) { console.error(e); } return () => statusListeners.delete(cb); },
 

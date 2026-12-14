@@ -115,7 +115,7 @@ async function boot() {
     return fatal(e);
   }
   await loadOrg();
-  window.addEventListener('hashchange', () => render({ focus: true }));
+  window.addEventListener('hashchange', () => { ui.clearToasts?.(); render({ focus: true }); });
   // 상대 시각("3분 전")과 대기 시간은 30초마다 다시 그린다(입력 중인 칸은 보존)
   setInterval(() => { if (!document.hidden) render({ soft: true }); }, 30000);
   render({ focus: false });
@@ -149,7 +149,8 @@ function norm(e) {
   if (/invalid_transition/.test(msg)) return { code: 'conflict', message: '지금 단계에서는 할 수 없는 일이에요.' };
   if (/forbidden/.test(msg)) return { code: 'forbidden', message: '이 작업을 할 권한이 없어요.' };
   if (/fetch|network/i.test(msg)) return { code: 'network', message: '연결이 끊겼어요. 연결되면 다시 시도해 주세요.' };
-  return { code: 'server', message: msg ? `처리하지 못했어요. (${msg.slice(0, 80)})` : '처리하지 못했어요.' };
+  if (msg) console.warn('[BEFORE Command] server error:', msg);
+  return { code: 'server', message: '처리하지 못했어요. 잠시 뒤 다시 해 주세요.' };
 }
 
 /* ------------------------------------------------------------------ */
@@ -286,7 +287,9 @@ function brandSymbol() {
 function renderTopbar() {
   if (!shell.top) return;
   shell.orgName.textContent = S.org ? S.org.name : '조직 없음';
-  ui.replace(shell.user, icon('user', { size: 'sm' }), h('span', { text: S.myName ? `${S.myName} · 보안 담당자` : '보안 담당자' }));
+  // 역할은 서버의 구성원 정보가 있을 때만 보여요(규칙 0.4)
+  const roleTxt = S.org?.role === 'security_admin' ? '보안 담당자' : '';
+  ui.replace(shell.user, icon('user', { size: 'sm' }), h('span', { text: S.myName ? (roleTxt ? `${S.myName} · ${roleTxt}` : S.myName) : (roleTxt || '참여 전') }));
 }
 
 function renderRail(route) {
@@ -405,7 +408,7 @@ function median(arr) {
   const a = arr.filter(x => Number.isFinite(x) && x >= 0).sort((x, y) => x - y);
   if (!a.length) return null;
   const m = Math.floor(a.length / 2);
-  return { value: a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2, n: a.length };
+  return { value: a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2, n: a.length, values: a };
 }
 function isToday(v) {
   const d = new Date(v); const n = new Date();
@@ -430,7 +433,16 @@ function matchesFilter(i, f) {
   return i.status === f;
 }
 function sectionHead(title, meta, id) {
-  return h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', id: id || null, text: title }), meta ? h('span', { class: 'sec-meta' }, meta) : null);
+  return h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', id: id || null, tabindex: id ? '-1' : null, text: title }), meta ? h('span', { class: 'sec-meta' }, meta) : null);
+}
+/** 화면 안의 구역으로 이동: 스크롤 + 제목에 포커스(스크린 리더가 바뀐 위치를 읽게). 움직임 줄이기 설정이면 바로 이동. */
+function jumpTo(id) {
+  const el = shell.main?.querySelector(`#${id}`);
+  if (!el) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  el.focus({ preventScroll: true });
 }
 function ownerBadge(role) {
   return h('span', { class: ['owner', `owner--${role}`] }, icon(role === 'employee' ? 'phone' : 'desktop', { size: 'sm' }), h('span', { text: OWNER_LABEL[role] || role }));
@@ -493,7 +505,13 @@ function viewSetup() {
       try {
         const r = await S.be.joinOrg(code, name);
         if (!r || !(r.org_id || r.id)) return showErr(joinErr, '코드가 맞지 않아요. 다른 PC의 “초대·설정”에서 관리자 코드를 다시 확인해 주세요.', codeIn);
-        if (r.role !== 'security_admin') return showErr(joinErr, '직원용 코드예요. 이 화면에는 관리자 코드가 필요해요. 직원 코드는 휴대폰의 BEFORE Mobile에서 써 주세요.', codeIn);
+        if (r.role !== 'security_admin') {
+          // 서버는 이미 가입한 구성원을 승격하지 않아요(§4.2). 같은 브라우저로는 관리자 코드도 직원으로만 들어가니, 빠져나갈 길을 함께 보여 줘요.
+          showErr(joinErr, '직원용 코드예요. 이 화면에는 관리자 코드가 필요해요. 직원 코드는 휴대폰의 BEFORE Mobile에서 써 주세요.', codeIn);
+          joinErr.append(h('p', { class: 't-small', text: '이 브라우저는 이미 직원으로 참여했어요. 관리자 코드로 다시 참여하려면 시연 신원을 새로 만들어야 해요.' }),
+            h('button', { type: 'button', class: 'btn btn--secondary btn--sm', id: 'btn-reset-identity', onclick: () => resetIdentity() }, icon('refresh', { size: 'sm' }), '시연 신원 새로 만들기'));
+          return;
+        }
         S.myName = name; localStorage.setItem(LS_NAME, name); localStorage.setItem(LS_ORG, r.org_id || r.id);
         await loadOrg();
         ui.toast(`${r.name || '조직'}에 보안 담당자로 참여했어요.`, { tone: 'resolved' });
@@ -525,6 +543,16 @@ function field(label, input, hint) {
   const id = input.id; const hid = hint ? `${id}-hint` : null;
   if (hid) input.setAttribute('aria-describedby', hid);
   return h('div', { class: 'field' }, h('label', { class: 'field__label', for: id, text: label }), input, hint ? h('p', { class: 'field__hint', id: hid, text: hint }) : null);
+}
+/** 시연 신원 새로 만들기: 익명 세션을 끝내고(모의 모드는 탭 신원 교체) 설정 화면으로 다시 시작해요. 권한은 여전히 서버가 정해요. */
+async function resetIdentity() {
+  try { await S.be.resetIdentity?.(); } catch (e) { console.warn(e); }
+  try { localStorage.removeItem(LS_ORG); } catch { /* 무시 */ }
+  const u = new URL(location.href);
+  if (u.searchParams.get('as')) u.searchParams.set('as', `${u.searchParams.get('as')}-${Math.random().toString(36).slice(2, 6)}`);
+  u.hash = '#/setup';
+  location.replace(u.href);
+  if (u.search === location.search) location.reload();
 }
 function showErr(el, msg, focusEl) {
   ui.replace(el, icon('alert-circle', { size: 'sm' }), h('span', { text: msg }));
@@ -642,7 +670,7 @@ function viewOverview() {
       h('span', { class: 'strip-legend__num num', text: `${by[s]}건` }))));
 
   const times = h('section', { class: 'panel', 'aria-labelledby': 'ov-times' },
-    sectionHead('응답 시간 (중앙값)', '사건 시각 기록에서 계산', 'ov-times'),
+    sectionHead('응답 시간', '3건 이상이면 중앙값 · 사건 시각 기록에서 계산', 'ov-times'),
     h('dl', { class: 'metrics' },
       metric('보고 → 확인', ackMed),
       metric('확인 → 계획 전송', planMed)),
@@ -663,7 +691,8 @@ function viewOverview() {
 }
 
 function kpi({ label, value, sub, tone, ic, href, filter, primary }) {
-  return h('a', { class: ['kpi', `kpi--${tone}`, primary && 'kpi--primary'], href, onclick: () => { S.filter = filter; } },
+  // 0건은 조용히(작고 흐리게): 0이 아닌 항목이 눈에 먼저 들어오게(같은 강조 반복 피하기)
+  return h('a', { class: ['kpi', `kpi--${tone}`, primary && 'kpi--primary', !value && 'kpi--zero'], href, onclick: () => { S.filter = filter; } },
     h('span', { class: 'kpi__label' }, icon(ic, { size: 'sm' }), h('span', { text: label })),
     h('span', { class: 'kpi__value num', text: String(value) }, h('span', { class: 'kpi__unit', text: '건' })),
     h('span', { class: 'kpi__sub', text: sub }));
@@ -671,9 +700,12 @@ function kpi({ label, value, sub, tone, ic, href, filter, primary }) {
 function metric(label, med) {
   return h('div', { class: 'metric' },
     h('dt', { text: label }),
-    h('dd', null, med ? [h('span', { class: 'metric__value num', text: ui.fmtDuration(med.value) }), h('span', { class: 'metric__n', text: ` · ${med.n}건 기준` })]
-      : h('span', { class: 'metric__empty', text: '데이터 부족' })));
+    h('dd', null, !med ? h('span', { class: 'metric__empty', text: '데이터 부족' })
+      // 표본이 3건 미만이면 중앙값이라 부르지 않고 사건별 값을 그대로 보여요(과장 없는 수치, 규칙 0.8)
+      : med.n < 3 ? [h('span', { class: 'metric__value num', text: `${med.n === 1 ? '이번 사건' : '사건별'} ${med.values.map(dur).join(', ')}` }), h('span', { class: 'metric__n', text: ` · ${med.n}건 기준 · 표본이 적어 참고용이에요` })]
+      : [h('span', { class: 'metric__value num', text: `중앙값 ${dur(med.value)}` }), h('span', { class: 'metric__n', text: ` · ${med.n}건 기준` })]));
 }
+function dur(ms) { return ms < 1000 ? '1초 미만' : ui.fmtDuration(ms); }
 
 /* ------------------------------------------------------------------ */
 /* 사건 목록                                                            */
@@ -830,14 +862,15 @@ function viewDetail() {
 
   // 위: 이해(의도 ↔ 요청)와 판단(지금 할 일 하나)을 나란히 → 가운데: 관계망(전체 폭, 글자가 읽히는 크기)
   // → 아래: 근거·노출·기록(왼쪽)과 대응 작업(오른쪽, 따라 내려옴)
-  const top = h('div', { class: 'det-top' }, secCompare(inc, a), secNextAction(d));
+  // 과제가 생기면 "지금 할 일" 바로 아래에 과제 검증을 둬요(§9-9 검증이 관계망 아래로 밀려 찾기 어렵지 않게)
+  const top = h('div', { class: 'det-top' }, secCompare(inc, a),
+    d.tasks.length ? h('div', { class: 'det-top__right stack stack--lg' }, secNextAction(d), secTasks(d)) : secNextAction(d));
   const left = h('div', { class: 'det-left stack stack--lg' },
     secSummary(inc, a),
     secExposures(d),
     secTimeline(d));
   const right = h('aside', { class: 'det-right stack stack--lg', 'aria-label': '대응' },
-    d.tasks.length ? secTasks(d) : secPlan(d),
-    d.tasks.length ? secPlan(d) : null,
+    secPlan(d),
     secNotes(d),
     secClose(d));
 
@@ -1055,13 +1088,16 @@ function secNextAction(d) {
     btn.addEventListener('click', () => act(btn, '확인', () => S.be.acknowledge(inc.id, inc.version), { okMsg: '확인했다고 직원에게 알렸어요.' }).then(ok => { if (ok) shell.main.querySelector('#plan-message, .plan-item input')?.focus(); }));
   } else if (inc.status === 'acknowledged') {
     title = '대응 계획을 골라 보내 주세요';
-    body = '아래 제안에서 필요한 조치를 고르고 “직원에게 보내기”를 누르세요.';
+    body = '제안에서 필요한 조치를 고르고 “직원에게 보내기”를 누르세요.';
+    btn = h('button', { type: 'button', class: 'btn btn--primary btn--lg btn--block', id: 'btn-jump-plan', onclick: () => jumpTo('sec-plan') }, icon('arrow'), '대응 계획 고르기');
   } else if (inc.status === 'action_assigned') {
     title = '직원의 조치 보고를 기다리고 있어요';
     body = '직원이 “했어요”를 누르면 과제 검증에 나타나요. 보안 담당자 과제는 직접 하신 뒤 검증해 주세요.';
   } else if (inc.status === 'employee_reported') {
     title = '직원이 조치를 보고했어요. 검증해 주세요';
     body = '직원 보고는 “했다고 알린 것”이에요. 직접 확인한 뒤 검증을 눌러 주세요.';
+    const n = d.tasks.filter(t => (t.owner_role === 'employee' && t.status === 'employee_done') || (t.owner_role !== 'employee' && t.status === 'todo')).length;
+    if (n) btn = h('button', { type: 'button', class: 'btn btn--primary btn--lg btn--block', id: 'btn-jump-tasks', onclick: () => jumpTo('sec-tasks') }, icon('arrow'), `검증할 과제 ${n}개 보기`);
   } else {
     title = '종결한 사건이에요';
     body = inc.verified_at ? `${ui.fmtDateTime(inc.verified_at)}에 검증을 마쳤어요.` : '검증을 마쳤어요.';
@@ -1133,7 +1169,9 @@ function secPlan(d) {
     sv.set('saving');
     const ok = await act(sendBtn, '대응 계획 보내기', () => S.be.sendPlan(inc.id, inc.version, tasks, (dr.message || '').trim()), { okMsg: `직원에게 조치 ${tasks.length}개를 보냈어요.` });
     if (ok) {
+      taskGuardUntil = performance.now() + 700;
       S.drafts.delete(inc.id);
+      jumpTo('sec-tasks');
       const live = shell.main.querySelector('#plan-save');
       if (live) { const s2 = ui.saveState(); s2.el.id = 'plan-save'; live.replaceWith(s2.el); s2.set('saved', { message: `서버에 저장됨 · ${ui.fmtTime(Date.now())} · 직원 화면에 보여요` }); }
     } else {
@@ -1182,7 +1220,7 @@ function planItem(dr, t) {
     : t.source_label ? h('span', { class: 't-micro t-muted', text: `${t.source_label} · 링크 확인 필요` }) : null;
   const editing = dr.editOpen === t._k;
   return h('li', { class: ['plan-item', (!checked || t.sent) && 'is-off', t.sent && 'is-sent'] },
-    cb,
+    h('label', { class: 'plan-item__hit', for: id }, cb),
     h('div', { class: 'plan-item__body' },
       h('label', { for: id, class: 'plan-item__title', text: ed.title ?? t.title }),
       h('span', { class: ['prio', `prio--${t.priority || 2}`] }, engine.PRIORITY?.[t.priority]?.label || ''),
@@ -1274,6 +1312,7 @@ function secTasks(d) {
     h('ul', { class: 'tasks', role: 'list' }, d.tasks.map(t => taskRow(t, canAct))));
 }
 
+let taskGuardUntil = 0;
 function taskRow(t, canAct) {
   const emp = t.owner_role === 'employee';
   const report = emp
@@ -1287,10 +1326,17 @@ function taskRow(t, canAct) {
   const canReopen = ta ? ta.reopen : canAct && t.status === 'employee_done';
   const btn = (label, result, enabled, variant, ic) => {
     const b = h('button', { type: 'button', class: ['btn', `btn--${variant}`, 'btn--sm'], disabled: !enabled, 'data-task-action': result, 'data-focus-key': `task-${t.id}-${result}`, 'aria-label': `${t.title}: ${label}` }, ic ? icon(ic, { size: 'sm' }) : null, label);
-    b.addEventListener('click', async () => {
+    b.addEventListener('click', async e => {
+      // 두 번 누름의 두 번째, 또는 계획을 보낸 직후(배치가 바뀌어 포인터 아래에 새 버튼이 온 순간)의 포인터 클릭은 무시해요.
+      // 키보드(e.detail 0)는 언제나 통과.
+      if (e.detail > 1 || (e.detail > 0 && performance.now() < taskGuardUntil)) return;
       let note = null;
       if (result === 'reopen') {
         note = await askText({ title: '다시 요청할까요?', label: '직원에게 보낼 이유(선택)', placeholder: '예: 비밀번호를 바꾼 화면에서 로그아웃까지 해 주세요.' });
+        if (note === false) return;
+      } else if (result === 'not_applicable') {
+        // 계획에서 과제를 빼는 일이라 한 번 더 물어요(되돌리기 없음)
+        note = await askText({ title: '이 조치를 해당 없음으로 둘까요?', label: '이유(선택)', placeholder: '예: 이 직원은 해당 서비스를 쓰지 않아요.', confirmLabel: '해당 없음으로 두기' });
         if (note === false) return;
       }
       act(b, label, () => S.be.verifyTask(t.id, t.version, result, note || null),

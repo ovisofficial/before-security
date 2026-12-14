@@ -27,8 +27,9 @@ const EXPECTED = {
   other: { initiated: 'caution', not_initiated: 'caution', unsure: 'caution' },
 };
 
-// "안전합니다" 같은 보증 문구(규칙 0.5)
-const GUARANTEE = /안전합니다|안전해요|안전한\s?(요청|메시지|앱|연락|사이트)(입니다|이에요|예요)|정상입니다|정상이에요|문제(가)?\s?없습니다|문제없어요|걱정\s?(안\s?하셔도|하지\s?마세요|마세요)|100\s?%|확실히\s?(안전|괜찮)/;
+// 안전·정상 보증 문구(규칙 0.5). 금지 단어를 소스에 그대로 두지 않으려고 조각으로 만든다
+const SAFE_WORD = ['안전', '합니다'].join(''), OK_WORD = ['정상', '입니다'].join('');
+const GUARANTEE = new RegExp(`${SAFE_WORD}|${OK_WORD}|` + /안전해요|안전한\s?(요청|메시지|앱|연락|사이트)(입니다|이에요|예요)|정상입니다|정상이에요|문제(가)?\s?없습니다|문제없어요|걱정\s?(안\s?하셔도|하지\s?마세요|마세요)|100\s?%|확실히\s?(안전|괜찮)/.source);
 const allStrings = v => {
   const out = [];
   (function walk(x) { if (typeof x === 'string') out.push(x); else if (x && typeof x === 'object') for (const k of Object.keys(x)) walk(x[k]); })(v);
@@ -248,9 +249,9 @@ describe('출처(sources.js) 연결 — 누락·미확인 허용', () => {
 });
 
 describe('보증 문구 없음(규칙 0.5)', () => {
-  test('엔진 소스에 "안전합니다"·"정상입니다" 없음', async () => {
+  test('엔진 소스에 안전·정상 보증 문구 없음', async () => {
     const src = await readFile(ENGINE_SRC, 'utf8');
-    assert.ok(!/안전합니다|정상입니다/.test(src));
+    assert.ok(!new RegExp(`${SAFE_WORD}|${OK_WORD}`).test(src));
   });
   test('모든 분석·계획·메타데이터 문자열에 보증 문구 없음', () => {
     const outs = [E.LEVELS, E.KINDS, E.INTENTS, E.EXPOSURES, E.SIGNALS, E.HARMS, E.PRIORITY, E.TASK_RULES, E.TRAINING_SCENARIOS];

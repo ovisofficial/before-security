@@ -1,36 +1,36 @@
 {
-  "at": "2026-12-14T09:27:43.637Z",
+  "at": "2026-12-14T09:40:59.935Z",
   "mode": "mock",
   "pass": 66,
   "total": 66,
   "latency_ms_mock": [
     {
       "hop": "보고 → Command 목록 등장",
-      "ms": 139
+      "ms": 144
     },
     {
       "hop": "확인 → Mobile 담당자 표시",
-      "ms": 169
+      "ms": 164
     },
     {
       "hop": "계획 보내기 → Mobile 계획 도착",
-      "ms": 170
+      "ms": 165
     },
     {
       "hop": "했어요(첫 과제) → Command 과제 보고 표시",
-      "ms": 147
-    },
-    {
-      "hop": "했어요(마지막) → Command 상태 직원 조치 보고",
       "ms": 138
     },
     {
+      "hop": "했어요(마지막) → Command 상태 직원 조치 보고",
+      "ms": 132
+    },
+    {
       "hop": "종결 → Mobile 안도 화면",
-      "ms": 184
+      "ms": 168
     },
     {
       "hop": "재연결 → Command 목록 도착(오프라인 보고)",
-      "ms": 134
+      "ms": 142
     }
   ],
   "results": [
@@ -42,7 +42,7 @@
     {
       "name": "PC: 조직 생성 → 직원·관리자 코드",
       "ok": true,
-      "detail": "직원 RDSCTCRD · 관리자 62UNCUXW"
+      "detail": "직원 TWE8Q6H6 · 관리자 A7USBEKG"
     },
     {
       "name": "axe 0건 · Command 시작(초대 코드·QR)",

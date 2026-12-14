@@ -298,13 +298,24 @@ export function toast(message, { tone = 'active', timeout } = {}) {
     icon(TONE_ICON[tone] || 'dot'),
     h('div', { class: 'toast__text', text: message }),
     h('button', { class: 'btn btn--quiet btn--icon toast__close', type: 'button', 'aria-label': '알림 닫기', onclick: close }, icon('x')));
+  // 휴대폰은 한 번에 하나만(겹친 알림이 엄지 영역의 주 행동을 가리지 않게), PC는 둘까지
+  const max = document.documentElement.dataset.app === 'mobile' ? 1 : 2;
   const insert = () => {
-    while (region.children.length >= 2) region.firstElementChild.remove();
+    while (region.children.length >= max) region.firstElementChild.remove();
+    el.dataset.at = String(Date.now());
     region.append(el); arm();
   };
   // 방금 만든 live 영역에 바로 넣으면 읽히지 않을 수 있어 한 박자 늦춘다
   if (fresh) setTimeout(insert, 60); else insert();
   return { close, el };
+}
+
+/** 화면(라우트)이 바뀌면 지난 화면의 알림을 지워요. 낡은 알림이 새 화면의 버튼을 가리지 않게. */
+export function clearToasts({ olderThan = 400 } = {}) {
+  if (!toastRegionEl || !toastRegionEl.isConnected) return;
+  const now = Date.now();
+  // 방금 띄운 알림(화면을 옮기며 보낸 결과 알림)은 남겨요
+  for (const t of [...toastRegionEl.children]) if (now - Number(t.dataset.at || 0) > olderThan) t.remove();
 }
 
 /* ------------------------------------------------------------------ */
@@ -421,13 +432,13 @@ function radioGroup({ label, options, value, onChange, groupClass, optClass, ren
 export function segmented({ label, options, value, onChange, block = false } = {}) {
   return radioGroup({ label, options, value, onChange, groupClass: ['seg', block && 'seg--block'].filter(Boolean).join(' '), optClass: 'seg__opt', render: o => [icon('check', { size: 'sm' }), o.label] });
 }
-/** 큰 선택지 목록: choiceList({label, options:[{value,title,desc,icon}], value, onChange}) */
+/** 큰 선택지 목록: choiceList({label, options:[{value,title|label,desc,icon}], value, onChange}) — engine.intentOptions()를 그대로 넣어도 된다 */
 export function choiceList({ label, options, value, onChange } = {}) {
   return radioGroup({
     label, options, value, onChange, groupClass: 'choices', optClass: 'choice',
     render: o => [
       icon(o.icon || 'dot', { size: 'lg' }),
-      h('span', null, h('span', { class: 'choice__title', text: o.title }), o.desc ? h('span', { class: 'choice__desc', text: o.desc }) : null),
+      h('span', null, h('span', { class: 'choice__title', text: o.title ?? o.label ?? String(o.value) }), o.desc ? h('span', { class: 'choice__desc', text: o.desc }) : null),
       icon('check', { className: 'choice__check' }),
     ],
   });
@@ -526,6 +537,19 @@ export function saveState() {
       st === 'failed' && onRetry ? h('button', { type: 'button', class: 'btn btn--quiet btn--sm', onclick: onRetry }, icon('refresh', { size: 'sm' }), '다시 시도') : null);
   }
   return { el, set };
+}
+
+/**
+ * 브랜드 표시(앱 상단): 인라인 심볼 + 글자 워드마크. 색은 CSS 토큰을 따르므로 다크 테마에서도 보인다.
+ * brandMark({ href:'./', label:'BEFORE Command' }) → <a class="brand"> (href 없으면 <span>)
+ * 이미지 파일이 필요하면 shared/brand/wordmark.svg(밝은 배경) · wordmark-inverse.svg(어두운 배경)를 쓴다.
+ */
+export function brandMark({ href, label = 'BEFORE', word = 'BEFORE', sub } = {}) {
+  const mark = s('svg', { class: 'brand__symbol', viewBox: '0 0 64 64', focusable: 'false', 'aria-hidden': 'true' },
+    s('rect', { class: 'brand__bar', x: 13, y: 12, width: 9, height: 40, rx: 2.5 }),
+    s('circle', { class: 'brand__dot', cx: 42, cy: 32, r: 10 }));
+  const kids = [mark, h('span', { class: 'brand__word', text: word }), sub ? h('span', { class: 'brand__sub', text: sub }) : null];
+  return href ? h('a', { class: 'brand', href, 'aria-label': label }, ...kids) : h('span', { class: 'brand', role: 'img', 'aria-label': label }, ...kids);
 }
 
 /* ------------------------------------------------------------------ */

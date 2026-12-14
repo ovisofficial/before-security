@@ -169,7 +169,7 @@ async function tabTo(page, predicateSrc, max = 30) {
     check('결과: 자세한 근거에 관찰/추론 구분', (await page.locator('.m-signal').count()) >= 2 && /직접 본 것|추론/.test(await page.textContent('.m-details')));
     await audit(page, 'result-details');
     await shot(page, 'result-details');
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(400); // 색 전환(200ms)이 끝난 뒤 axe·스크린샷
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, 'result-dark', { full: false });
     await audit(page, 'result-dark');

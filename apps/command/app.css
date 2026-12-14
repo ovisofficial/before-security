@@ -97,6 +97,7 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .kpi__label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-2); }
 .kpi__value { font-size: var(--fs-36); font-weight: var(--fw-bold); letter-spacing: var(--tracking-display); line-height: 1.1; }
 .kpi--primary .kpi__value { font-size: var(--fs-48); }
+.kpi--zero .kpi__value, .kpi--primary.kpi--zero .kpi__value { font-size: var(--fs-28); font-weight: var(--fw-semibold); color: var(--text-muted); }
 .kpi__unit { font-size: var(--fs-16); font-weight: var(--fw-semibold); color: var(--text-muted); margin-left: 4px; }
 .kpi__sub { font-size: var(--fs-14); color: var(--text-muted); }
 .kpi--caution { background: var(--state-caution-bg); box-shadow: inset 0 3px 0 var(--state-caution); }
@@ -171,6 +172,11 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .view--detail { gap: var(--sp-5); }
 .det-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(400px, 1fr); gap: var(--sp-5); align-items: start; }
 .det-top .next { align-content: start; }
+.det-top__right { min-width: 0; }
+/* 구역 이동(jumpTo) 때 고정 상단바 아래로 숨지 않게 */
+.sec-title, #sec-plan, #sec-next { scroll-margin-top: calc(56px + var(--sp-4)); }
+.sec-title:focus { outline: none; }
+.sec-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .det-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 560px); gap: var(--sp-3) var(--sp-6); align-items: end; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
 .det-head__top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .det-head__title { display: grid; gap: var(--sp-2); }
@@ -247,14 +253,17 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .plan-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--sp-2); }
 .plan-group__legend { display: flex; align-items: center; gap: var(--sp-2); padding: 0; margin-bottom: var(--sp-2); }
 .plan-items { display: grid; gap: 0; border-top: 1px solid var(--line); }
-.plan-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
-.plan-item__check { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.plan-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+/* 계획에서 가장 많이 누르는 컨트롤: 상자는 24px, 누르는 영역은 44×44 (Fitts, WCAG 2.5.8, 규칙 §3.1) */
+.plan-item__hit { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; cursor: pointer; }
+.plan-item__check { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.plan-item__body { padding-top: 10px; }
 .plan-item__body { display: grid; gap: 4px; min-width: 0; }
 .plan-item__title { font-weight: var(--fw-semibold); cursor: pointer; }
 .plan-item__why { font-size: var(--fs-14); color: var(--text-2); }
 .plan-item__how { font-size: var(--fs-14); color: var(--text-muted); white-space: pre-line; }
 .plan-item__meta { gap: var(--sp-1) var(--sp-3); }
-.plan-item__meta a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.plan-item__meta a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 .plan-item.is-off .plan-item__title, .plan-item.is-off .plan-item__why { color: var(--text-muted); }
 .plan-item.is-off .plan-item__how { display: none; }
 .plan-item.is-sent { opacity: .75; }

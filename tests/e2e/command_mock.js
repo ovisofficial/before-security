@@ -310,7 +310,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     await admin.waitForFunction(() => /직원 조치 보고/.test(document.querySelector('.det-head')?.textContent || ''), null, { timeout: 6000 });
     await step('검증 버튼으로 모든 과제 마무리(해당 없음 1개 포함)', async () => {
       const na = admin.locator('.task [data-task-action="not_applicable"]:not([disabled])').last();
-      if (await na.count()) { await na.click(); await admin.waitForTimeout(300); }
+      if (await na.count()) { await na.click(); await admin.click('dialog .modal__footer .btn--primary'); await admin.waitForTimeout(300); }
       for (let i = 0; i < 30; i++) {
         const b = admin.locator('.task [data-task-action="verified"]:not([disabled])').first();
         if (!(await b.count())) break;

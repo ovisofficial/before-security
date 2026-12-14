@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T09:16:00+00:00",
+  "updated_at": "2026-12-14T09:41:56+00:00",
   "note": "실제 실행 결과만 기록합니다. status가 not_run이면 숫자를 표시하지 않습니다.",
   "suites": [
     {
@@ -24,38 +24,42 @@
     {
       "id": "unit",
       "name": "엔진·상태 전이·백업 모드 단위 시험",
-      "passed": null,
-      "total": null,
+      "passed": 115,
+      "total": 115,
       "env": "node --test",
-      "status": "not_run",
-      "evidence": "tests/unit/"
+      "status": "pass",
+      "evidence": "tests/unit/",
+      "run_at": "2026-12-14T09:41:56+00:00"
     },
     {
       "id": "e2e_mobile",
       "name": "Mobile 화면 시험 (백업 모드)",
-      "passed": null,
-      "total": null,
+      "passed": 65,
+      "total": 65,
       "env": "Playwright, iPhone 13",
-      "status": "not_run",
-      "evidence": "tests/e2e/mobile_mock.js"
+      "status": "pass",
+      "evidence": "tests/e2e/mobile_mock.js",
+      "run_at": "2026-12-14T09:41:56+00:00"
     },
     {
       "id": "e2e_command",
       "name": "Command 화면 시험 (백업 모드)",
-      "passed": null,
-      "total": null,
+      "passed": 41,
+      "total": 41,
       "env": "Playwright, 1440x900",
-      "status": "not_run",
-      "evidence": "tests/e2e/command_mock.js"
+      "status": "pass",
+      "evidence": "tests/e2e/command_mock.js",
+      "run_at": "2026-12-14T09:41:56+00:00"
     },
     {
       "id": "e2e_cross",
       "name": "PC·휴대폰 통합 흐름 (백업 모드)",
-      "passed": null,
-      "total": null,
+      "passed": 66,
+      "total": 66,
       "env": "Playwright",
-      "status": "not_run",
-      "evidence": "tests/e2e/before_mock.js"
+      "status": "pass",
+      "evidence": "tests/e2e/before_mock.js",
+      "run_at": "2026-12-14T09:41:56+00:00"
     },
     {
       "id": "e2e_live",

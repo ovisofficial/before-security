@@ -1,0 +1,120 @@
+{
+  "when": "2026-12-14T09:35:21.973Z",
+  "results": [
+    {
+      "name": "CSP 위반 0(인라인 스크립트·스타일 없음)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pretendard Variable 로컬 글꼴 로드(외부 CDN 없음)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Supabase UMD를 <script>로 동적 로드(CSP self)",
+      "ok": true,
+      "detail": "{\"loaded\":true,\"code\":\"not_ready\",\"conn\":\"not_ready\"}"
+    },
+    {
+      "name": "서버에 못 닿으면 표준 오류 코드",
+      "ok": true,
+      "detail": "{\"loaded\":true,\"code\":\"not_ready\",\"conn\":\"not_ready\"}"
+    },
+    {
+      "name": "axe 위반 0 · 라이트 1440",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "관계망: role=group + title/desc, 연결선 층 role=img",
+      "ok": true,
+      "detail": "{\"role\":\"group\",\"title\":\"사건 관계망(가상)\",\"desc\":true,\"edgesRole\":\"img\",\"tab0\":1,\"labelled\":true,\"dashed\":true,\"dotted\":true,\"filled\":true,\"potentialTag\":true}"
+    },
+    {
+      "name": "관계망: 노드 aria-label·roving tabindex(0은 하나)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "관계망: 확인(채움)·의심(점선)·가능성(점+글자) 모두 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "관계망 키보드: → 옆 열, ↓ 같은 열, Enter 선택, End 마지막",
+      "ok": true,
+      "detail": "{\"first\":\"request\",\"right\":{\"id\":\"signal:unusual_time\",\"col\":\"signal\"},\"down\":\"signal:location_unfamiliar\",\"sel\":{\"log\":[\"select:signal:location_unfamiliar\"],\"pressed\":\"true\"},\"end\":\"owner\"}"
+    },
+    {
+      "name": "관계망 목록 보기: 버튼 + aria-pressed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "토스트 최대 2개 + aria-live",
+      "ok": true,
+      "detail": "{\"n\":2,\"live\":\"polite\"}"
+    },
+    {
+      "name": "axe 위반 0 · 대화상자 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "대화상자: 포커스 가둠 → Esc 닫기 → 여는 버튼으로 포커스 복귀",
+      "ok": true,
+      "detail": "{\"open\":true,\"closed\":true}"
+    },
+    {
+      "name": "라디오 목록: 화살표로 이동·선택",
+      "ok": true,
+      "detail": "{\"checked\":\"true\",\"log\":[\"seg:list\"]}"
+    },
+    {
+      "name": "h(): innerHTML·style·문자열 핸들러 거부, javascript: 링크 차단, 문자열은 텍스트로만",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "화면에 안전·정상 보증 문구 없음(규칙 0.5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 위반 0 · 다크 1440",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe 위반 0 · 모바일 390 라이트",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "터치 대상 높이 44px 이상(버튼·칩·세그먼트·선택지)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Mock: 다른 탭의 보고가 실시간 도착(BroadcastChannel)",
+      "ok": true,
+      "detail": "{\"rep\":{\"role\":\"employee\",\"state\":\"sent\",\"uid\":\"c353da23-5c7a-445f-8b14-2255ab432fa5\"},\"seen\":[\"incident:INSERT\",\"event:reported\"]}"
+    },
+    {
+      "name": "Mock: ?as= 로 탭마다 다른 사용자",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Mock 상태: conn 'mock' + 안내 문구",
+      "ok": true,
+      "detail": "{\"mode\":\"mock\",\"conn\":\"mock\",\"lastSyncAt\":\"2026-12-14T09:35:21.918Z\",\"pending\":0,\"uid\":\"101a4c4e-0d80-45ef-940e-4617098191e9\",\"notice\":\"백업 시연 모드 · 서버 미연결 · 이 브라우저 안에서만\"}"
+    },
+    {
+      "name": "페이지 오류 0",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

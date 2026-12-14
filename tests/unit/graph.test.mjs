@@ -77,6 +77,6 @@ describe('buildGraph', () => {
 
   test('결과 문구에 보증 표현 없음', () => {
     const g = buildGraph(incident, [{ code: 'password', certainty: 'confirmed' }], tasks, []);
-    assert.ok(!/안전합니다|정상입니다/.test(JSON.stringify(g)));
+    assert.ok(!new RegExp(['안전', '합니다'].join('') + '|' + ['정상', '입니다'].join('')).test(JSON.stringify(g)));
   });
 });

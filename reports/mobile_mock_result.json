@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T09:27:48.245Z",
+  "at": "2026-12-14T09:41:04.784Z",
   "pass": 65,
   "total": 65,
   "results": [
@@ -26,7 +26,7 @@
     {
       "name": "참여: 서버가 준 조직 이름·역할 표시",
       "ok": true,
-      "detail": "하루마켓(가상)직원로 참여역할은 서버에 저장된 초대 정보로 정해졌어요."
+      "detail": "하루마켓(가상)직원으로 참여역할은 서버에 저장된 초대 정보로 정해졌어요."
     },
     {
       "name": "참여: 주소에서 join 코드 제거",
@@ -131,7 +131,7 @@
     {
       "name": "노출: 선택에 따라 계획이 달라짐",
       "ok": true,
-      "detail": "login_deny,change_password,review_logins,pw_reuse → login_deny,change_password,fin_call_issuer,review_logins | 이렇게 대응하게 돼요내 할 일 10개 · 보안팀 8개 / 이렇게 대응하게 돼요내 할 일 4개 · 보안팀 6개"
+      "detail": "login_deny,change_password → login_deny,change_password,fin_call_issuer | 이렇게 대응하게 돼요먼저 할 일 3개 / 이렇게 대응하게 돼요먼저 할 일 2개"
     },
     {
       "name": "노출: 외부 조치 없음 안내",
@@ -256,7 +256,7 @@
     {
       "name": "오프라인: 재연결 후 자동 전송 → 사건 화면",
       "ok": true,
-      "detail": "http://127.0.0.1:8090/m/?backend=mock&as=minji#/incident/7be2e96f-8181-489b-84a6-f4d31784e9bc"
+      "detail": "http://127.0.0.1:8090/m/?backend=mock&as=minji#/incident/6c24c559-600d-4871-8309-3cb4d6c0cdfd"
     },
     {
       "name": "오프라인: 같은 보고 1건만(중복 없음)",

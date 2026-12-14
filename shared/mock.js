@@ -265,6 +265,8 @@ export function createMockBackend(o = {}) {
     notice: MOCK_NOTICE,
     async ready() { touch(); emitStatus(); return { uid }; },
     get uid() { return uid; },
+    /** 시연 신원 새로 만들기(탭 uid 지우기). ?as=이름 을 쓰는 탭은 호출한 쪽이 이름을 바꿔 새로 고쳐요. */
+    async resetIdentity() { safe(() => ss.removeItem(MOCK_UID_KEY)); },
     status,
     onStatus(cb) { statusListeners.add(cb); try { cb(status()); } catch (e) { console.error(e); } return () => statusListeners.delete(cb); },
 

@@ -44,7 +44,7 @@ function scenarios() {
 /* ------------------------------------------------------------------ */
 const params = new URLSearchParams(location.search);
 const MODE = typeof data.backendMode === 'function' ? data.backendMode() : (params.get('backend') === 'mock' ? 'mock' : 'supabase');
-const LS = { org: 'before.m.org', name: 'before.m.name', install: 'before.m.installHint' };
+const LS = { org: 'before.m.org', name: 'before.m.name', install: 'before.m.installHint', orgCache: 'before.m.orgCache' };
 const DRAFT_KEY = 'before.m.draft.v1';
 const S = {
   be: null, uid: null, status: { conn: 'connecting' }, org: null, memberships: [], names: new Map(),
@@ -152,7 +152,8 @@ function backupHref() {
 /* 탭 */
 function renderTabs(route) {
   const tab = (href, label, iconName, key, primary) => h('a', {
-    class: ['m-tab', primary && 'm-tab--primary'], href, 'aria-current': key === route ? 'page' : null,
+    // 사건 화면에서는 "했어요"가 주 행동이에요. 가운데 탭을 채운 알약으로 두면 주 행동이 둘이 돼요(Hick).
+    class: ['m-tab', primary && 'm-tab--primary', primary && /^#\/incident\//.test(location.hash) && 'm-tab--muted'], href, 'aria-current': key === route ? 'page' : null,
   }, primary ? h('span', { class: 'm-tab__pill', 'aria-hidden': 'true' }, icon(iconName)) : icon(iconName), h('span', { class: 'm-tab__label', text: label }));
   replace(els.tabs,
     tab('#/today', '오늘', 'shield', 'today'),
@@ -262,6 +263,7 @@ async function viewJoin(view) {
       if (res.role !== 'employee' && res.role !== 'security_admin') { sv.set('idle'); showErr('역할을 확인하지 못했어요. 다시 시도해 주세요.'); return; }
       store.set(LS.name, n);
       store.set(LS.org, res.org_id);
+      store.set(LS.orgCache, JSON.stringify({ org_id: res.org_id, name: res.name || '', role: res.role }));
       S.org = { org_id: res.org_id, name: res.name, role: res.role };
       sv.set('saved', { message: '참여했어요' });
       afterOrgChanged();
@@ -285,12 +287,12 @@ async function viewJoin(view) {
     if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
   }
   function showJoined(res) {
-    const roleText = res.role === 'security_admin' ? '보안 담당자' : '직원';
+    const roleWithRo = res.role === 'security_admin' ? '보안 담당자로' : res.role === 'employee' ? '직원으로' : '구성원으로';
     replace(els.main,
       h('h1', { text: '참여했어요' }),
       h('div', { class: 'm-joined', role: 'status' },
         h('span', { class: 'm-joined__org', text: res.name || '조직' }),
-        h('span', null, ui.badge('resolved', `${roleText}로 참여`, { iconName: 'check' })),
+        h('span', null, ui.badge('resolved', `${roleWithRo} 참여`, { iconName: 'check' })),
         h('p', { class: 'm-muted', text: '역할은 서버에 저장된 초대 정보로 정해졌어요.' })),
       res.role === 'security_admin' ? h('div', { class: 'notice notice--active' }, icon('desktop'), h('div', { class: 'notice__body' },
         h('p', { text: '보안 담당자는 PC의 BEFORE Command에서 사건을 처리해요.' }), h('a', { href: '../command/' + (MODE === 'mock' ? '?backend=mock' : '') }, 'BEFORE Command 열기'))) : null,
@@ -306,7 +308,13 @@ async function viewJoin(view) {
 async function viewToday(view) {
   const h1 = h('h1', { text: '오늘' });
   const body = h('div', { class: 'stack stack--lg' }, ui.skeleton({ lines: 4 }));
-  replace(els.main, h1, body);
+  // 보내지 못한 보고(outbox)는 서버 상태와 상관없이 늘 보여요: "전송 대기"를 숨기지 않기(규칙 0.7, 통제감)
+  let pendingN = 0;
+  try { const l = S.be.outbox?.list?.(); pendingN = Array.isArray(l) ? l.length : 0; } catch { /* 무시 */ }
+  const pendingBox = pendingN ? h('div', { class: 'notice notice--unknown', role: 'status' }, icon('clock'),
+    h('div', { class: 'notice__body' }, h('p', { class: 'notice__title', text: `전송 대기 ${pendingN}건` }),
+      h('p', { text: '연결되면 자동으로 보내요. 보안팀에는 아직 전달되지 않았어요.' }))) : null;
+  replace(els.main, h1, pendingBox, body);
   async function load() {
     const incs = (await S.be.listIncidents(S.org.org_id) || []).filter(isMine);
     const active = incs.filter(i => i.status !== 'verified').sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
@@ -376,7 +384,7 @@ function scenarioSection() {
     }, icon(KIND[sc.kind]?.icon || 'shield'), h('span', null, h('span', { class: 'm-scenario__title', text: sc.title }), null), icon('chevron-right')))));
 }
 function startScenario(sc) {
-  saveDraft(newDraft({ step: 2, kind: sc.kind, request: JSON.parse(JSON.stringify(sc.request || {})), training: true, scenarioId: sc.id, story: sc.story, exposures: sc.exposures || [] }));
+  saveDraft(newDraft({ step: 2, kind: sc.kind, request: JSON.parse(JSON.stringify(sc.request || {})), training: true, scenarioId: sc.id, story: sc.story, exposures: [], scenarioExposures: sc.exposures || [] }));
   if (location.hash === '#/review') render(); else location.hash = '#/review';
 }
 
@@ -595,12 +603,22 @@ function verifiedSourceUrl(task) {
   const match = Object.values(SOURCES || {}).find(s => s.url === u || (s.id && (s.id === task.source_id || s.id === task.source)));
   return match && match.verified ? u : null;
 }
+function httpsUrl(u) {
+  if (!u || !/^https:\/\//i.test(u)) return null;
+  try { return new URL(u); } catch { return null; }
+}
 function taskBody(t) {
   const url = verifiedSourceUrl(t);
+  // 보안 담당자가 넣은 바로 가기(https만). 누르기 전에 어디로 가는지 알 수 있게 주소의 호스트를 함께 보여 줘요.
+  const whereU = httpsUrl(t.where_url);
+  const where = whereU ? whereU.href : null;
+  const whereHost = whereU ? whereU.hostname : '';
   return h('dl', { class: 'm-task__body' },
     t.why ? h('div', { class: 'm-task__kv' }, h('dt', { text: '왜' }), h('dd', { text: t.why })) : null,
     t.how ? h('div', { class: 'm-task__kv' }, h('dt', { text: '무엇을' }), h('dd', { text: t.how })) : null,
-    t.where_label ? h('div', { class: 'm-task__kv' }, h('dt', { text: '어디서' }), h('dd', { text: t.where_label })) : null,
+    (t.where_label || where) ? h('div', { class: 'm-task__kv' }, h('dt', { text: '어디서' }), where
+      ? h('dd', null, h('a', { class: 'm-task__source', href: where, target: '_blank', rel: 'noopener noreferrer' }, t.where_label || '바로 가기', h('span', { class: 'm-task__host', text: ` · ${whereHost}` }), icon('external', { size: 'sm' }), h('span', { class: 'visually-hidden', text: ' (새 창)' })))
+      : h('dd', { text: t.where_label })) : null,
     (t.source_label || t.source_url) ? h('div', { class: 'm-task__kv' }, h('dt', { text: '출처' }), h('dd', null,
       url ? h('a', { class: 'm-task__source', href: url, target: '_blank', rel: 'noopener noreferrer' }, t.source_label || '공식 안내', icon('external', { size: 'sm' }), h('span', { class: 'visually-hidden', text: ' (새 창)' }))
         : h('span', null, t.source_label || '', ' ', ui.badge('unknown', '확인 필요', { iconName: 'help-circle' })))) : null);
@@ -612,7 +630,9 @@ async function viewExposure(view) {
   const types = await exposureTypes();
   const preview = h('div', { class: 'm-plan-preview', 'aria-live': 'polite' });
   const exposureOpts = [...types.map(t => ({ value: t.code, label: t.label })), { value: 'none', label: '없어요' }];
-  const prefilled = d.training && (d.exposures || []).length && !d.exposuresTouched;
+  // 미리 고르지 않아요: 직원이 고르지 않은 것을 "직원 선택"으로 보고하지 않기 위해서. 시나리오 가정만 한 줄로 알려 줘요.
+  const scenarioHint = d.training && (d.scenarioExposures || []).length
+    ? (d.scenarioExposures || []).map(c => (types.find(t => t.code === c) || {}).label || '').filter(Boolean).join(', ') : '';
   const chips = ui.chipGroup({ label: '이미 알려 주거나 입력한 정보', options: exposureOpts, value: d.exposures?.length ? d.exposures : (d.exposuresNone ? ['none'] : []), exclusive: 'none', onChange: v => {
     d.exposuresTouched = true; d.exposuresNone = v.includes('none'); d.exposures = v.filter(x => x !== 'none'); saveDraft(d); drawPlan();
   } });
@@ -623,20 +643,23 @@ async function viewExposure(view) {
     const list = Array.isArray(plan) ? plan : plan.tasks || [];
     const mine = list.filter(t => t.owner_role !== 'security_admin');
     const team = list.filter(t => t.owner_role === 'security_admin');
-    const top = mine.slice(0, 4);
+    // 보안 담당자 화면은 "지금 바로"(priority 1)만 미리 골라 보내요. 미리보기도 그 수를 앞세워 기대와 결과를 맞춰요.
+    const first = mine.filter(t => (t.priority ?? 1) <= 1);
+    const top = (first.length ? first : mine).slice(0, 4);
     replace(preview,
-      h('div', { class: 'm-section__head' }, h('h2', { id: 'plan-h', text: '이렇게 대응하게 돼요' }), h('span', { class: 'm-muted', text: `내 할 일 ${mine.length}개 · 보안팀 ${team.length}개` })),
+      h('div', { class: 'm-section__head' }, h('h2', { id: 'plan-h', text: '이렇게 대응하게 돼요' }), h('span', { class: 'm-muted', text: `먼저 할 일 ${first.length}개` })),
+      list.length ? h('p', { class: 'm-muted t-small', text: `전체 제안 ${list.length}개 중에서 보안팀이 골라 보내요.` }) : null,
       h('p', { class: 'm-hint' }, icon('help-circle', { size: 'sm' }), h('span', { text: '미리보기예요. 보안팀이 확인한 뒤 최종 계획을 보내 줘요.' })),
       top.length ? h('ol', { class: 'm-plan', role: 'list', 'aria-labelledby': 'plan-h' }, top.map((t, i) => h('li', { class: 'm-task', 'data-rule': t.rule_id || '' },
         h('div', { class: 'm-task__head' }, h('span', { class: 'm-task__num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'm-task__title', text: t.title })),
         taskBody(t)))) : h('p', { class: 'm-muted', text: '고른 정보에 맞는 할 일이 아직 없어요. 보안팀이 확인해 알려 줘요.' }),
-      mine.length > top.length ? h('p', { class: 'm-muted', text: `그 밖에 ${mine.length - top.length}개는 보고한 뒤 사건 화면에서 볼 수 있어요.` }) : null);
+      mine.length > top.length ? h('p', { class: 'm-muted', text: `그 밖에 ${mine.length - top.length}개는 보안팀이 필요하면 함께 보내요.` }) : null);
   }
   replace(els.main,
     flowBar({ back: null, training: d.training }),
     h('h1', { text: '혹시 이미 알려 주거나 입력한 정보가 있나요?' }),
     h('p', { class: 'm-muted', text: '해당하는 것을 모두 골라 주세요. 값은 적지 않고 종류만 골라요.' }),
-    prefilled ? h('p', { class: 'm-hint' }, icon('help-circle', { size: 'sm' }), h('span', { text: '훈련 시나리오의 상황에 맞춰 미리 골라 뒀어요. 바꿔 보면 아래 계획이 달라져요.' })) : null,
+    scenarioHint ? h('p', { class: 'm-hint' }, icon('help-circle', { size: 'sm' }), h('span', { text: `시나리오 가정 · 이미 알려졌을 수 있는 정보: ${scenarioHint}. 맞으면 골라 주세요.` })) : null,
     chips.el,
     h('p', { class: 'm-hint' }, icon('shield', { size: 'sm' }), h('span', { text: '여기서 고른다고 외부 조치가 되지는 않아요. 할 일은 직접 하신 뒤 "했어요"를 눌러 주세요.' })),
     preview);
@@ -932,16 +955,21 @@ async function boot() {
     S.memberships = (await S.be.myMemberships()) || [];
   } catch (e) {
     if (e?.code === 'not_ready') { S.notReady = true; renderBanners(); viewNotReady(); return; }
-    if (e?.code === 'network' || !navigator.onLine) { S.memberships = []; }
+    if (e?.code === 'network' || !navigator.onLine) { S.memberships = []; S.offlineBoot = true; }
     else { replace(els.main, h('h1', { text: '시작하지 못했어요' }), ui.errorState({ body: errText(e), onRetry: () => location.reload() })); return; }
   }
   const saved = store.get(LS.org);
   const ms = S.memberships.map(m => ({ org_id: m.org_id, name: m.name || m.org_name || m.organizations?.name || '', role: m.role }));
+  // 오프라인으로 열었을 때: 마지막으로 받은 조직 표시 정보(이름만)로 화면을 열어요. 권한 판단에는 쓰지 않아요(서버 RLS가 판단).
+  if (!ms.length && (S.offlineBoot || !navigator.onLine)) {
+    try { const c = JSON.parse(store.get(LS.orgCache) || 'null'); if (c && c.org_id) ms.push({ org_id: c.org_id, name: c.name || '', role: c.role, offline: true }); } catch { /* 무시 */ }
+  }
   S.org = ms.find(m => m.org_id === saved) || ms.find(m => m.role === 'employee') || ms[0] || null;
   if (S.org) store.set(LS.org, S.org.org_id);
+  if (S.org && !S.org.offline) store.set(LS.orgCache, JSON.stringify({ org_id: S.org.org_id, name: S.org.name, role: S.org.role }));
   afterOrgChanged();
   if (params.get('join')) { if (location.hash !== '#/join') { location.replace('#/join'); } }
-  addEventListener('hashchange', render);
+  addEventListener('hashchange', () => { ui.clearToasts?.(); render(); });
   render();
 }
 boot();

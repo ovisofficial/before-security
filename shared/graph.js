@@ -141,10 +141,13 @@ export function buildGraph(incident, exposures = [], tasks = [], events = [], op
 export function describeNode(graph, node) {
   const others = (graph.edges || []).filter(e => e.from === node.id || e.to === node.id)
     .map(e => (graph.nodes || []).find(n => n.id === (e.from === node.id ? e.to : e.from))).filter(Boolean);
-  const links = others.slice(0, 4).map(n => n.label).join(', ');
-  const more = others.length > 4 ? ` 외 ${others.length - 4}개` : '';
+  // 목록을 돌며 듣는 이름이라 짧게: 연결은 3개까지만 읽고 나머지는 수로(인지 부하)
+  const links = others.slice(0, 3).map(n => n.label).join(', ');
+  const more = others.length > 3 ? ` 외 ${others.length - 3}개` : '';
+  // 열 이름에 이미 "직원 답변"이 있으면 라벨 앞 "답변: "은 반복이라 빼요
+  const label = /직원 답변/.test(node.columnLabel || '') ? String(node.label).replace(/^답변:\s*/, '') : node.label;
   return [
-    `${node.columnLabel}: ${node.label}`,
+    `${node.columnLabel}: ${label}`,
     CERTAINTY_TEXT[node.certainty] || '',
     node.sub || '',
     others.length ? `연결 ${others.length}개: ${links}${more}` : '연결 없음',
@@ -233,22 +236,40 @@ export function renderGraph(a, b, c) {
 
   // 연결선 층(role=img, 요약 이름)
   const edgeLayer = s('g', { class: 'g-edges', role: 'img', 'aria-label': `연결선 ${graph.edges.length}개. 각 항목 설명에 연결된 항목이 들어 있어요.` });
+  // 연결선 이름은 고른 항목의 연결에만 보여요(점진적 공개: 평소엔 선만, 고르면 "왜 이어졌는지")
+  const labelLayer = s('g', { class: 'g-edge-labels', 'aria-hidden': 'true' });
+  const edgeEls = [];
   for (const e of graph.edges) {
     const p1 = lay.pos.get(e.from), p2 = lay.pos.get(e.to);
     if (!p1 || !p2) continue;
-    let d;
+    let d, mid;
+    const skip = Math.abs(p2.col - p1.col) > 1;
     if (p1.col === p2.col) {
       const x = p1.x + L.nodeW / 2;
       const [y1, y2] = p1.y < p2.y ? [p1.y + L.nodeH, p2.y] : [p1.y, p2.y + L.nodeH];
       d = `M${x} ${y1}L${x} ${y2}`;
+      mid = [x, (y1 + y2) / 2];
     } else {
       const x1 = p1.x + L.nodeW, y1 = p1.y + L.nodeH / 2, x2 = p2.x, y2 = p2.y + L.nodeH / 2;
       const mx = (x1 + x2) / 2;
       d = `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2 - 1} ${y2}`;
+      mid = [mx, (y1 + y2) / 2];
     }
-    edgeLayer.append(s('path', { d, class: ['g-edge', e.certainty === 'suspected' && 'g-edge--suspected', e.certainty === 'potential' && 'g-edge--potential', e.certainty === 'confirmed' && 'g-edge--strong'], 'marker-end': `url(#${idp}-arrow)`, 'data-edge': e.id }));
+    // 열을 건너뛰는 선은 흐리게(고르면 진하게): 인과의 큰 줄기(요청→노출→피해→조치)가 먼저 읽히게
+    const path = s('path', { d, class: ['g-edge', skip && 'g-edge--skip', e.certainty === 'suspected' && 'g-edge--suspected', e.certainty === 'potential' && 'g-edge--potential', e.certainty === 'confirmed' && 'g-edge--strong'], 'marker-end': `url(#${idp}-arrow)`, 'data-edge': e.id });
+    edgeLayer.append(path);
+    const text = e.label ? s('text', { class: 'g-edge-label', x: String(mid[0]), y: String(mid[1] - 4), 'text-anchor': 'middle', text: e.label }) : null;
+    if (text) labelLayer.append(text);
+    edgeEls.push({ e, path, text });
   }
   svg.append(edgeLayer);
+  const highlight = id => {
+    for (const { e, path, text } of edgeEls) {
+      const on = !!id && (e.from === id || e.to === id);
+      path.classList.toggle('g-edge--hl', on);
+      if (text) text.classList.toggle('is-on', on);
+    }
+  };
 
   // 노드
   const nodeLayer = s('g', { class: 'g-nodes' });
@@ -274,6 +295,14 @@ export function renderGraph(a, b, c) {
     nodeLayer.append(g);
   }
   svg.append(nodeLayer);
+  svg.append(labelLayer);
+  highlight(selectedId);
+  for (const [k, el] of els) {
+    el.addEventListener('mouseenter', () => highlight(k));
+    el.addEventListener('mouseleave', () => highlight(selectedId));
+    el.addEventListener('focus', () => highlight(k));
+    el.addEventListener('blur', () => highlight(selectedId));
+  }
 
   // roving tabindex + 키보드
   const ids = graph.nodes.map(n => n.id);
@@ -287,6 +316,7 @@ export function renderGraph(a, b, c) {
       el.setAttribute('aria-pressed', String(k === id));
     }
     setTab(id);
+    highlight(id);
     const node = graph.nodes.find(n => n.id === id);
     if (notify && node && typeof onSelect === 'function') onSelect(node);
   };
