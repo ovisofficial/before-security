@@ -281,6 +281,12 @@ r = psql(f"select p.proname from pg_proc p where p.pronamespace='public'::regnam
 check('RLS 도우미 4개는 STABLE', r == [], r)
 r = psql(f"select count(*) from pg_proc where oid in ({','.join(repr('public.' + k + v) + '::regprocedure' for k, v in RPCS.items())});".replace('"', "'"))[1]
 check('계약의 RPC 13개가 정확한 시그니처로 존재', r == ['13'], r)
+# supabase/README_v3.md의 확인 쿼리(운영자가 SQL Editor에서 실행할 것)를 그대로 실행해 10행 모두 ok인지 확인
+readme = (ROOT / 'supabase' / 'README_v3.md').read_text(encoding='utf-8')
+m = re.search(r'```sql\n(-- VERIFY_V3\n.*?)```', readme, re.S)
+code, lines, err = psql(m.group(1)) if m else (1, [], 'README에 VERIFY_V3 블록 없음')
+check('README_v3.md 확인 쿼리: 10행 모두 ok = true', code == 0 and len(lines) == 10 and all(l.endswith('|t') for l in lines),
+      lines or err)
 
 # =====================================================================
 # 2. 비로그인(anon) 차단
@@ -712,6 +718,60 @@ v, e = rpc(G, 'before_join_org', p_code=EMP1, p_display_name='새직원G')
 check('이전 코드로는 참여 불가(빈 결과)', v is None and e is None, (v, e))
 v, e = rpc(G, 'before_join_org', p_code=new_emp, p_display_name='새직원G')
 check('새 코드로 참여 → employee', e is None and v and v['role'] == 'employee', (v, e))
+
+# =====================================================================
+# 9-1. 동시성: 트랜잭션을 실제로 겹치게 실행(첫 요청이 커밋 전 1초 대기하는 동안 두 번째 요청 도착)
+# =====================================================================
+print('\n== 동시성 ==')
+
+
+def overlap(uid1, call1, uid2, call2, hold=1.0, gap=0.3):
+    """call1을 begin … pg_sleep(hold) … commit 안에서 실행하고, gap초 뒤 call2를 실행. 두 결과(값, 오류) 반환."""
+    import time
+
+    def start(uid, body):
+        pre = f"set role authenticated;\nset request.jwt.claim.sub = '{uid}';\n"
+        return subprocess.Popen(_cmd(DB), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True), pre + body
+
+    def sel(fn, kw):
+        args = ', '.join(f'{k} => {lit(v)}' for k, v in kw.items())
+        return f"select coalesce(to_jsonb(r)::text, 'null') from public.{fn}({args}) as r;\n"
+
+    p1, s1 = start(uid1, 'begin;\n' + sel(*call1) + f'select pg_sleep({hold});\ncommit;\n')
+    p1.stdin.write(s1)
+    p1.stdin.close()
+    time.sleep(gap)
+    p2, s2 = start(uid2, sel(*call2))
+    out2, err2 = p2.communicate(s2)
+    out1, err1 = p1.stdout.read(), p1.stderr.read()
+    p1.wait()
+
+    def parse(out, err, code):
+        lines = [l for l in out.splitlines() if l.strip()]
+        if code:
+            return None, err_msg(err)
+        return (json.loads(lines[0]) if lines else None), None
+    return parse(out1, err1, p1.returncode), parse(out2, err2, p2.returncode)
+
+
+org3 = expect_ok('adminA: 동시성 확인용 조직3 생성', rpc(A, 'before_create_org', p_org_name='동시성 확인', p_display_name='관리자A'))
+j = expect_ok('newG: 조직3에 관리자 코드로 참여', rpc(G, 'before_join_org', p_code=org3['admin_code'], p_display_name='새직원G'))
+ORG3 = org3['org_id']
+rq = str(uuid.uuid4())
+rep_kw = dict(p_org_id=ORG3, p_client_request_id=rq, p_kind='other', p_title='동시 보고', p_summary='', p_intent='unsure', p_level='unknown')
+r1, r2 = overlap(G, ('before_report_incident', rep_kw), G, ('before_report_incident', rep_kw))
+check('같은 보고가 동시에 두 번 와도 둘 다 성공하고 같은 사건 id', r1[1] is None and r2[1] is None and r1[0] and r2[0]
+      and r1[0]['id'] == r2[0]['id'], (r1, r2))
+check('동시 중복 보고 뒤 사건은 1건', psql(f"select count(*) from public.incidents where client_request_id='{rq}';")[1] == ['1'])
+INC3 = r1[0]['id'] if r1[0] else None
+a1, a2 = overlap(A, ('before_acknowledge', dict(p_incident_id=INC3, p_expected_version=1)),
+                 G, ('before_acknowledge', dict(p_incident_id=INC3, p_expected_version=1)))
+check('두 보안 담당자가 동시에 확인: 먼저 온 쪽만 성공, 나중 쪽은 stale_version', a1[1] is None and a2[1] == 'stale_version', (a1, a2))
+m1, m2 = overlap(A, ('before_remove_member', dict(p_org_id=ORG3, p_user_id=G)),
+                 G, ('before_remove_member', dict(p_org_id=ORG3, p_user_id=A)))
+check('두 보안 담당자가 동시에 서로를 내보내도 한 명만 성공(나중 쪽은 이미 권한 없음)', m1[1] is None and m2[1] == 'forbidden', (m1, m2))
+r = psql(f"select string_agg(user_id::text, ',') from public.memberships where org_id='{ORG3}' and role='security_admin';")[1]
+check('조직3에 보안 담당자가 정확히 1명 남는다(A)', r == [A], r)
 
 # =====================================================================
 # 10. audit_events 수정·삭제 불가(관리자·DB 소유자 포함)

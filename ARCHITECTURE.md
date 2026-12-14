@@ -201,3 +201,17 @@ PWA: manifest(`/m/manifest.webmanifest`, scope `./`), 서비스워커(앱 셸 �
 ## 9. 시연 시나리오 (가상 훈련)
 가상 쇼핑몰 "하루마켓" 직원 "민지"(가상)에게 본인이 요청하지 않은 로그인 승인 요청(새벽 2:14, 해외, 3번째)이 도착.
 1. Mobile 검토 → 2. "안 했어요" → 3. 불일치·권장 행동 → 4. 보안팀 보고 → 5. Command에 실시간 등장 → 6. 관계망 → 7. 담당자 대응 계획 전달 → 8. Mobile 도착 → 9. 조치 보고로 Command 타임라인·집계 갱신 → (검증·종결).
+
+## 변경 기록
+
+### 데이터베이스 v3 (`supabase/before_v3.sql`) — 계약과 다르거나 계약이 정하지 않은 부분
+- **org_id 추가**: `incident_exposures`에도 `org_id`를 두었다(실시간 필터용, 결정 사항). `response_tasks`·`incident_events`·`incident_exposures`의 `(incident_id, org_id)`는 `incidents(id, org_id)` 복합 FK라 사건의 조직과 항상 같다.
+- **`before_can_view_incident` 강화**: "보안 담당자 OR 보고자" → "보안 담당자 OR (보고자 AND 아직 그 조직 구성원)". 내보낸 직원이 즉시 자기 사건(과제·이벤트·노출 포함)에도 접근하지 못하게 하기 위해서.
+- **FK 대상**: `memberships.user_id`, `incidents.reporter_id/assigned_to` → `profiles(user_id)` (PostgREST에서 이름 임베드 가능). `audit_events.org_id/actor_id`, `incident_events.actor_id`는 FK 없음(조직·사용자가 지워져도 기록 보존). 사용자 삭제 시 사건은 남고 `reporter_id`만 null.
+- **RPC 반환값**(계약에 없던 것): acknowledge·send_plan·set_exposures·close_incident → `incidents` 행, report_task·verify_task → `response_tasks` 행, add_note → `incident_events` 행, remove_member·set_display_name → void. `before_join_org`의 "빈 결과"는 jsonb `null`.
+- **오류**: 로그인 없음 `not authenticated`, 대상이 없어도 `forbidden`(존재 여부 비노출), 마지막 보안 담당자 내보내기 `invalid_transition`, 속도 제한 3종 모두 `too many attempts`(details로 구분), 보고자 아닌 사람·보안 담당자 과제에 대한 report_task는 `forbidden`.
+- **노출 정보 교체**: `p_certainty` 단계 안에서 교체(suspected 목록/confirmed 목록). 한 번에 한 확실도만 받는 시그니처로 유형별 의심/확인 전환을 하기 위해서. 보고자는 confirmed를 바꿀 수 없다.
+- **전이 보완**: report_task(done=false)로 직원 과제를 되돌리면 `employee_reported` → `action_assigned`(reopen과 대칭). reported에서 바로 send_plan하면 비어 있는 `assigned_to`·`acknowledged_at`을 채운다. close는 `verified`가 아닌 어떤 상태에서도 "모든 과제 verified/not_applicable"(과제 0개 포함)이면 허용. 과제 변경은 사건이 action_assigned/employee_reported일 때만.
+- **버전**: 과제·노출 정보 변경도 `incidents.version`을 올린다. add_note(협업 메시지)는 사건을 바꾸지 않으므로 올리지 않는다.
+- **추가 도우미·보호**: `before_can_view_profile`(profiles RLS용), 서버 측 개인정보 형태 마스킹(전화·주민번호·카드·이메일 → `●●●`, 규칙 0.2의 2중 방어), audit_events UPDATE/DELETE/TRUNCATE 차단 트리거(DB 소유자 포함), incident_events는 FK 연쇄 삭제만 허용.
+- **한계**: Supabase Realtime의 DELETE 이벤트는 RLS가 적용되지 않아 `incident_exposures`·`memberships` 삭제 시 기본키(uuid·코드)가 다른 조직 구독자에게 갈 수 있다(본문 없음). 자세한 내용은 `supabase/README_v3.md`.

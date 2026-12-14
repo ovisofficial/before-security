@@ -569,6 +569,7 @@ begin
   if v_uid is null then raise exception 'not authenticated'; end if;
   if not public.before_is_admin(p_org_id) then raise exception 'forbidden'; end if;
   perform 1 from public.organizations where id = p_org_id for no key update;  -- 동시 내보내기 직렬화(보안 담당자 0명 방지)
+  if not public.before_is_admin(p_org_id) then raise exception 'forbidden'; end if;  -- 잠금을 기다리는 동안 내가 내보내졌을 수 있음
   select m.role into v_role from public.memberships m where m.org_id = p_org_id and m.user_id = p_user_id;
   if not found then raise exception 'invalid_input: user_id' using detail = 'not a member'; end if;
   if v_role = 'security_admin' and (select count(*) from public.memberships m

@@ -17,6 +17,8 @@ need() { [ -e "$ROOT/$1" ] || { echo "빌드 중단: $1 이(가) 없습니다"; 
 # 1) 소개 웹사이트(루트)
 need apps/web/index.html
 cp -r "$ROOT/apps/web/." "$TMP/"
+#   - 시험 결과(있으면): 웹사이트 '검증' 섹션이 ./results.json으로 읽는다
+if [ -f "$ROOT/reports/results.json" ]; then cp "$ROOT/reports/results.json" "$TMP/results.json"; fi
 
 # 2) 앱과 공용 계층
 need apps/mobile/index.html; need apps/command/index.html; need shared/engine.js

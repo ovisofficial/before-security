@@ -1,0 +1,5 @@
+{
+  "//": "shared/ 안의 .js 파일은 ES 모듈입니다(Node 단위 테스트가 경고 없이 읽도록).",
+  "type": "module",
+  "private": true
+}

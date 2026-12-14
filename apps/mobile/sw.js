@@ -4,9 +4,9 @@
 // - 서버 데이터(Supabase 등 다른 출처 요청)는 절대 저장하지 않아요: 항상 최신 데이터와 권한 검사를 거치게.
 const VERSION = 'before-m-v1';
 const SHELL = [
-  './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'app.css', 'app.js', 'boot-guard.js', 'manifest.webmanifest',
   '../shared/tokens.css', '../shared/base.css', '../shared/components.css',
-  '../shared/ui.js', '../shared/engine.js', '../shared/transitions.js', '../shared/data.js',
+  '../shared/ui.js', '../shared/engine.js', '../shared/transitions.js', '../shared/data.js', '../shared/errors.js', '../shared/mask.js',
   '../shared/mock.js', '../shared/config.js', '../shared/sources.js',
   '../shared/vendor/supabase.js', '../shared/vendor/PretendardVariable.woff2',
   '../shared/brand/symbol.svg', '../shared/brand/icon-192.png', '../shared/brand/icon-512.png',

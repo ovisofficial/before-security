@@ -60,7 +60,7 @@
 .m-noscript { padding: var(--sp-5); }
 
 /* 흐름 화면(검토·결과·노출·보고): 탭 대신 하단 고정 행동 영역 */
-.m-app.is-flow .m-main { padding-bottom: calc(var(--sp-8) + 120px); }
+.m-app.is-flow .m-main { padding-top: var(--sp-3); gap: var(--sp-4); padding-bottom: calc(var(--sp-8) + 140px); }
 .m-flowbar { display: flex; align-items: center; gap: var(--sp-2); }
 .m-flowbar .btn--icon { margin-left: calc(-1 * var(--sp-2)); }
 .m-steps { font-size: var(--fs-14); color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); }
@@ -251,3 +251,8 @@
 @media (prefers-reduced-motion: reduce) {
   .m-arrived { animation: none; background-color: var(--accent-bg); }
 }
+.m-flip { transform: scaleX(-1); }
+.m-story { padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--state-active); border-radius: var(--r-panel); background: var(--surface); font-size: var(--fs-14); color: var(--text-2); }
+.m-dock__caption { font-size: var(--fs-14); color: var(--text-muted); text-align: center; }
+.m-back { justify-self: start; margin-left: calc(-1 * var(--sp-3)); }
+.m-main > .btn--quiet { justify-self: start; }
