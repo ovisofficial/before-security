@@ -14,7 +14,7 @@ body { background: var(--paper); }
 .top__tag { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--ink-700); }
 .dot-dashed { width: 12px; height: 12px; border: 1.5px dashed currentColor; border-radius: 50%; }
 
-.start { max-width: 1280px; margin-inline: auto; padding: clamp(32px, 5vw, 72px) var(--gutter) var(--sp-8); }
+.start { max-width: 1280px; margin-inline: auto; padding: clamp(32px, 5vw, 72px) var(--gutter) var(--sp-6); }
 .start__title { font-size: clamp(32px, 4.6vw, var(--fs-64)); letter-spacing: -0.025em; line-height: 1.12; font-weight: 800; }
 .start__lede { margin-top: var(--sp-3); font-size: clamp(18px, 2vw, var(--fs-22)); color: var(--ink-700); }
 
@@ -100,3 +100,8 @@ body { background: var(--paper); }
 @media (prefers-reduced-motion: reduce) {
   .choice, .choice__arrow { transition: none; }
 }
+
+/* 브랜드 서명: 소개 페이지·발표와 같은 이름, 부제, 슬로건, 메시지 */
+.foot { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter) var(--sp-7); color: var(--ink-500); font-size: var(--fs-14); display: grid; gap: var(--sp-1); }
+.foot__brand .brand__word { font-size: var(--fs-14); color: var(--ink-900); }
+.foot__slogan { color: var(--ink-700); font-weight: var(--fw-semibold); }

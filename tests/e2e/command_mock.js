@@ -62,7 +62,6 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
     p.on('console', m => { const t = m.text(); if (/Content Security Policy|Refused to/i.test(t)) cspErrors.push(`${tag}: ${t.slice(0, 160)}`); });
     p.on('pageerror', e => pageErrors.push(`${tag}: ${String(e.message).slice(0, 200)}`));
   };
-  if (process.env.STUB_GRAPH) await ctx.route('**/shared/graph.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(process.env.STUB_GRAPH, 'utf8') }));
   const admin = await ctx.newPage(); watch(admin, 'admin');
   const URL_ADMIN = `${BASE}/command/?backend=mock&as=admin`;
 
@@ -140,6 +139,15 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
       return isNew === 1 && lvl.includes('의도와 다름');
     });
     await step('레일 확인 대기 건수 1', async () => (await admin.textContent('.rail__count')).trim() === '1');
+    await step('움직임 줄이기: 새 사건 등장 애니메이션 없음(배경 강조만)', async () => {
+      await admin.emulateMedia({ reducedMotion: 'reduce' });
+      const r = await admin.evaluate(() => {
+        const a = document.createElement('a'); a.className = 'inc-row inc-row--new'; document.body.append(a);
+        const cs = getComputedStyle(a); const out = { name: cs.animationName, bg: cs.backgroundColor }; a.remove(); return out;
+      });
+      await admin.emulateMedia({ reducedMotion: 'no-preference' });
+      return { ok: r.name === 'none' && r.bg !== 'rgba(0, 0, 0, 0)', detail: JSON.stringify(r) };
+    });
     await shot(admin, 'incidents');
     await axeCheck(admin, '사건 목록');
     await step('필터: 종결 → 0건, 전체 → 1건', async () => {
@@ -252,7 +260,13 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `command-$
       const ok = g.some(n => /task/i.test(n.type + n.id));
       return { ok, detail: ok ? `노드 ${g.length}개` : JSON.stringify(g.map(x => x.type || x.id)) };
     });
+    await step('클릭 대상 44px 이상(본문의 버튼·라디오·행)', async () => {
+      const small = await admin.evaluate(() => [...document.querySelectorAll('#main button, #main a.btn, #main [role="radio"], #main .inc-row, .rail__link')]
+        .filter(el => el.offsetParent !== null && !el.closest('.graph-list, svg')).map(el => [el.textContent.trim().slice(0, 16), Math.round(el.getBoundingClientRect().height)]).filter(([, hgt]) => hgt < 44));
+      return { ok: small.length === 0, detail: JSON.stringify(small.slice(0, 6)) };
+    });
     await shot(admin, 'detail-plan');
+    await admin.screenshot({ path: path.join(SHOTS, 'command-detail-plan-full.png'), fullPage: true });
 
     /* ---------- 8. 노출 정보: 의심 → 확인됨 ---------- */
     await step('노출 정보: 비밀번호 의심 → 확인됨(관계망 실선으로)', async () => {

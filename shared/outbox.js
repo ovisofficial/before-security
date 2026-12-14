@@ -137,19 +137,23 @@ export function createOutbox({ key, send, storage, isOnline = () => true, baseMs
     }
   }
 
-  /** 대기 중인 항목을 순서대로 보낸다(동시에 한 번만). force=true면 next_at·failed도 무시. */
-  function flush({ force = false } = {}) {
+  /**
+   * 대기 중인 항목을 순서대로 보낸다(동시에 한 번만).
+   *  force: 실패(failed) 항목까지 / now: 백오프 대기(next_at) 무시(온라인 복귀·재연결 때)
+   */
+  function flush({ force = false, now: immediate = force } = {}) {
     if (flushing) return flushing;
-    flushing = (async () => {
-      try {
-        if (!isOnline()) return;
-        for (const item of read()) {
-          if (!force && (item.state === 'failed' || (item.next_at && item.next_at > now()))) continue;
-          const r = await attempt(item);
-          if (!r.ok && !r.permanent && !r.busy) break;   // 네트워크가 안 되면 나머지도 기다림
-        }
-      } finally { flushing = null; schedule(); }
-    })();
+    const run = async () => {
+      if (!isOnline()) return;
+      for (const item of read()) {
+        if (item.state === 'failed' && !force) continue;
+        if (!immediate && item.next_at && item.next_at > now()) continue;
+        const r = await attempt(item);
+        if (!r.ok && !r.permanent && !r.busy) break;   // 네트워크가 안 되면 나머지도 기다림
+      }
+    };
+    // 주의: finally를 run() 밖에서 이어 붙여야 flushing 대입 뒤에 정리된다(동기 완료 시 고착 방지)
+    flushing = run().finally(() => { flushing = null; schedule(); });
     return flushing;
   }
 
@@ -182,8 +186,8 @@ export function createOutbox({ key, send, storage, isOnline = () => true, baseMs
       return flush({ force: true });
     },
     flush,
-    /** 실시간 재연결·온라인 복귀 때 */
-    notifyReconnect() { return flush({ force: false }); },
+    /** 실시간 재연결·온라인 복귀 때: 백오프를 기다리지 않고 바로(실패 항목은 제외) */
+    notifyReconnect() { return flush({ force: false, now: true }); },
     discard(clientRequestId) { update(clientRequestId, null); emit(); schedule(); },
     onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
     pendingCount: () => read().length,

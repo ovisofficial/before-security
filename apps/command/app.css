@@ -168,7 +168,9 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 }
 
 /* ---------- 사건 상세 ---------- */
-.view--detail { gap: var(--sp-4); }
+.view--detail { gap: var(--sp-5); }
+.det-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(400px, 1fr); gap: var(--sp-5); align-items: start; }
+.det-top .next { align-content: start; }
 .det-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 560px); gap: var(--sp-3) var(--sp-6); align-items: end; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
 .det-head__top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .det-head__title { display: grid; gap: var(--sp-2); }
@@ -188,7 +190,7 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .compare--mismatch .compare__mid, .compare--caution .compare__mid { color: var(--state-caution); background: var(--state-caution-bg); border-inline: 1px solid var(--state-caution); }
 .compare--unknown .compare__mid { color: var(--state-unknown); background: var(--state-unknown-bg); border-inline-style: dashed; }
 .compare__mid .icon { width: 24px; height: 24px; }
-.meaning { font-size: var(--fs-18); font-weight: var(--fw-semibold); line-height: 1.5; margin-bottom: var(--sp-4); max-width: 44em; }
+.meaning { font-size: var(--fs-18); font-weight: var(--fw-semibold); line-height: 1.5; margin-bottom: var(--sp-3); max-width: 44em; }
 .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
 .signals { display: grid; gap: var(--sp-3); }
 .signal { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: start; }
@@ -211,9 +213,14 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .legend__box--suspected { stroke-dasharray: 6 4; }
 .legend__box--potential { stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 2; }
 .legend__item > .icon { color: var(--state-resolved); }
-.graph-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--sp-4); align-items: start; }
+/* 관계망은 전체 폭: 공용 렌더러의 글자(13px)가 1:1 이상 크기로 읽히게. 선택 상세는 바로 아래 가로 3칸 */
+.graph-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .graph-canvas { min-width: 0; overflow-x: auto; }
-.graph-side { position: sticky; top: 80px; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-sunken); display: grid; gap: var(--sp-2); align-content: start; min-height: 160px; }
+.graph-canvas .graph { min-width: 920px; max-width: 1180px; margin-inline: auto; }
+.graph-canvas .graph-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.graph-side { padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-sunken); display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: var(--sp-5); align-content: start; min-height: 88px; scroll-margin-bottom: var(--sp-5); }
+.graph-side > .graph-side__hint { grid-column: 1 / -1; }
+.graph-side__main { display: grid; gap: var(--sp-2); align-content: start; justify-items: start; }
 .graph-side__hint { display: flex; gap: 6px; font-size: var(--fs-14); color: var(--text-muted); }
 .graph-side__title { font-size: var(--fs-18); }
 .graph-side__rel, .graph-side__tasks { display: grid; gap: 6px; font-size: var(--fs-14); }
@@ -287,7 +294,8 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 
 /* ---------- 좁은 화면(발표 PC가 아닌 경우) ---------- */
 @media (max-width: 1180px) {
-  .det-split, .ov-grid, .members-grid, .setup-grid, .invite-grid { grid-template-columns: minmax(0, 1fr); }
+  .det-split, .det-top, .ov-grid, .members-grid, .setup-grid, .invite-grid { grid-template-columns: minmax(0, 1fr); }
+  .graph-side { grid-template-columns: minmax(0, 1fr); }
   .det-right { position: static; max-height: none; overflow: visible; }
   .det-head { grid-template-columns: minmax(0, 1fr); }
   .graph-wrap { grid-template-columns: minmax(0, 1fr); }
@@ -308,7 +316,7 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 }
 
 /* 직원에게 물어볼 질문(엔진 question) */
-.question { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); font-size: var(--fs-16); color: var(--text-2); }
+.question { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; font-size: var(--fs-16); color: var(--text-2); }
 .question__label { font-size: var(--fs-12); font-weight: var(--fw-bold); color: var(--text-muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 6px; }
 
 /* 계획을 보낸 뒤: 접힌 '추가 조치 보내기' */
@@ -319,3 +327,7 @@ h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .plan--more[open] > .plan__summary::before { content: "−"; }
 .plan--more[open] > .plan__summary { margin-bottom: var(--sp-3); }
 .plan__summary .sec-title { flex: 1 1 auto; }
+
+/* 터치·클릭 대상 최소 44px(규칙: PC 화면이어도 터치 노트북·발표 리모컨 사용을 고려) */
+.cmd .btn--sm, .cmd .seg__opt, .graph-toggle .seg__opt, .toolbar .seg__opt, .expo .seg__opt { min-height: 44px; }
+.cmd .det-head__ver { min-height: 0; }

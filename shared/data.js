@@ -301,10 +301,10 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
     onStatus(cb) { statusListeners.add(cb); try { cb(status()); } catch (e) { console.error(e); } return () => statusListeners.delete(cb); },
 
     /* 조직·구성원 */
-    setDisplayName: name => rpc('before_set_display_name', { p_display_name: reqText(name, 'display_name', 20, { multiline: false }) }),
-    createOrg: (orgName, displayName) => rpc('before_create_org', { p_org_name: orgName, p_display_name: displayName }),
+    setDisplayName: async name => rpc('before_set_display_name', { p_display_name: reqText(name, 'display_name', 20, { multiline: false }) }),
+    createOrg: async (orgName, displayName) => rpc('before_create_org', { p_org_name: orgName, p_display_name: displayName }),
     /** 맞는 코드면 {org_id,name,role}, 틀리면 null(서버와 같음) */
-    joinOrg: (code, displayName) => rpc('before_join_org', { p_code: code, p_display_name: displayName }),
+    joinOrg: async (code, displayName) => rpc('before_join_org', { p_code: code, p_display_name: displayName }),
     async myMemberships() {
       try {
         await ready();
@@ -326,8 +326,8 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
         throw e;
       }
     },
-    invites: orgId => select(c => c.from('org_invites').select('org_id,role,code,created_at').eq('org_id', orgId)),
-    rotateInvite: (orgId, role) => rpc('before_rotate_invite', { p_org_id: orgId, p_role: role }),
+    invites: async orgId => select(c => c.from('org_invites').select('org_id,role,code,created_at').eq('org_id', orgId)),
+    rotateInvite: async (orgId, role) => rpc('before_rotate_invite', { p_org_id: orgId, p_role: role }),
     async members(orgId) {
       const ms = await select(c => c.from('memberships').select('org_id,user_id,role,joined_at').eq('org_id', orgId).order('joined_at'));
       const ids = [...new Set(ms.map(m => m.user_id))];
@@ -335,7 +335,7 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
       const names = new Map(profs.map(p => [p.user_id, p.display_name]));
       return ms.map(m => ({ ...m, display_name: names.get(m.user_id) || '' }));
     },
-    removeMember: (orgId, userId) => rpc('before_remove_member', { p_org_id: orgId, p_user_id: userId }),
+    removeMember: async (orgId, userId) => rpc('before_remove_member', { p_org_id: orgId, p_user_id: userId }),
 
     /* 참조 데이터 */
     async exposureTypes() {
@@ -350,11 +350,11 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
     },
 
     /* 사건 읽기(RLS: 보안 담당자는 조직 전체, 직원은 자기가 보고한 것) */
-    listIncidents: orgId => select(c => c.from('incidents').select('*').eq('org_id', orgId).order('created_at', { ascending: false }).limit(500)),
-    getIncident: id => select(c => c.from('incidents').select('*').eq('id', id).maybeSingle()),
-    listTasks: incidentId => select(c => c.from('response_tasks').select('*').eq('incident_id', incidentId).order('sort').order('created_at')),
-    listEvents: incidentId => select(c => c.from('incident_events').select('*').eq('incident_id', incidentId).order('id')),
-    listExposures: incidentId => select(c => c.from('incident_exposures').select('incident_id,org_id,code,certainty,set_by,updated_at').eq('incident_id', incidentId).order('code')),
+    listIncidents: async orgId => select(c => c.from('incidents').select('*').eq('org_id', orgId).order('created_at', { ascending: false }).limit(500)),
+    getIncident: async id => select(c => c.from('incidents').select('*').eq('id', id).maybeSingle()),
+    listTasks: async incidentId => select(c => c.from('response_tasks').select('*').eq('incident_id', incidentId).order('sort').order('created_at')),
+    listEvents: async incidentId => select(c => c.from('incident_events').select('*').eq('incident_id', incidentId).order('id')),
+    listExposures: async incidentId => select(c => c.from('incident_exposures').select('incident_id,org_id,code,certainty,set_by,updated_at').eq('incident_id', incidentId).order('code')),
 
     /* 사건 쓰기 */
     /** 보고: 결과 {state:'sent', incident} | {state:'pending', pending:true, client_request_id} */
@@ -364,21 +364,21 @@ export function createSupabaseBackend({ client = null, storage, window: win = gl
       vcheck(checkReportInput(n.input));
       return outbox.submit(n.clientRequestId, n.orgId, n.params);
     },
-    acknowledge: (incidentId, expectedVersion) => rpc('before_acknowledge', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null }),
-    sendPlan(incidentId, expectedVersion, tasks = [], message = '') {
+    acknowledge: async (incidentId, expectedVersion) => rpc('before_acknowledge', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null }),
+    async sendPlan(incidentId, expectedVersion, tasks = [], message = '') {
       const clean = cleanPlanTasks(tasks);
       vcheck(checkPlanTasks(clean));
       return rpc('before_send_plan', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null, p_tasks: clean, p_message: reqText(message ?? '', 'message', 1000) });
     },
-    reportTask: (taskId, expectedVersion, done, note = null) => rpc('before_report_task', { p_task_id: taskId, p_expected_version: expectedVersion ?? null, p_done: done, p_note: reqText(note, 'note', 500) }),
-    verifyTask: (taskId, expectedVersion, result, note = null) => rpc('before_verify_task', { p_task_id: taskId, p_expected_version: expectedVersion ?? null, p_result: result, p_note: reqText(note, 'note', 500) }),
-    setExposures(incidentId, expectedVersion, codes, certainty) {
+    reportTask: async (taskId, expectedVersion, done, note = null) => rpc('before_report_task', { p_task_id: taskId, p_expected_version: expectedVersion ?? null, p_done: done, p_note: reqText(note, 'note', 500) }),
+    verifyTask: async (taskId, expectedVersion, result, note = null) => rpc('before_verify_task', { p_task_id: taskId, p_expected_version: expectedVersion ?? null, p_result: result, p_note: reqText(note, 'note', 500) }),
+    async setExposures(incidentId, expectedVersion, codes, certainty) {
       const list = [...new Set((codes || []).map(c => (typeof c === 'string' ? c : c && c.code)))];
       if (list.some(c => !EXPOSURE_CODES.includes(c))) throw new BeforeError('validation', null, { reason: 'exposures' });
       return rpc('before_set_exposures', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null, p_codes: list, p_certainty: certainty });
     },
-    addNote: (incidentId, body) => rpc('before_add_note', { p_incident_id: incidentId, p_body: reqText(body, 'body', 500) }),
-    closeIncident: (incidentId, expectedVersion, summary = null) => rpc('before_close_incident', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null, p_summary: reqText(summary, 'summary', 1000) }),
+    addNote: async (incidentId, body) => rpc('before_add_note', { p_incident_id: incidentId, p_body: reqText(body, 'body', 500) }),
+    closeIncident: async (incidentId, expectedVersion, summary = null) => rpc('before_close_incident', { p_incident_id: incidentId, p_expected_version: expectedVersion ?? null, p_summary: reqText(summary, 'summary', 1000) }),
 
     /* 실시간 · outbox */
     subscribe,

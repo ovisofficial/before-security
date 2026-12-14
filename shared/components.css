@@ -53,7 +53,7 @@
 .btn--danger-quiet { background: transparent; color: var(--state-critical); border-color: color-mix(in srgb, var(--state-critical) 40%, transparent); }
 .btn--danger-quiet:hover { background: var(--state-critical-bg); }
 .btn--lg { min-height: var(--touch-primary); font-size: var(--fs-18); padding: 0 var(--sp-5); }
-.btn--sm { min-height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-14); }
+.btn--sm { min-height: 44px; padding: 0 var(--sp-3); font-size: var(--fs-14); } /* 작은 글씨여도 터치 타깃은 44px(§3.1) */
 .btn--block { display: flex; width: 100%; }
 .btn--icon { padding: 0; width: var(--touch-min); }
 .btn:disabled, .btn[aria-disabled="true"] {
@@ -126,7 +126,7 @@
 .seg--block { display: grid; width: 100%; }
 .seg__opt {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 40px; padding: 0 var(--sp-3);
+  min-height: 44px; padding: 0 var(--sp-3); /* 터치 타깃 44px(§3.1) */
   border-radius: 4px;
   color: var(--text-muted);
   font-weight: var(--fw-medium);
@@ -502,7 +502,7 @@ dialog.drawer[open] { animation: before-slide-in var(--dur-3) var(--ease); }
 .graph-list__heading { font-size: var(--fs-14); font-weight: var(--fw-bold); color: var(--text-muted); }
 .graph-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-1); }
 .graph-list__node {
-  display: grid; gap: 2px; width: 100%;
+  display: grid; gap: 2px; width: 100%; min-height: 44px;
   padding: var(--sp-2) var(--sp-3);
   text-align: left;
   background: var(--surface);
@@ -519,3 +519,9 @@ dialog.drawer[open] { animation: before-slide-in var(--dur-3) var(--ease); }
 .brand { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--text); text-decoration: none; }
 .brand__symbol { width: 28px; height: 28px; }
 .brand__word { font-weight: 800; letter-spacing: var(--tracking-wordmark); font-size: var(--fs-18); }
+/* 관계망 노드는 SVG 안의 포커스 링(rect)으로 표시 — 기본 outline은 끈다 */
+.g-node:focus, .g-node:focus-visible { outline: none; }
+.g-nodes .g-node:hover .g-node__box { stroke-width: 2.5; }
+/* 인라인 심볼(앱 상단): <svg class="brand__symbol"><rect class="brand__bar"/><circle class="brand__dot"/></svg> */
+.brand__bar { fill: var(--text); }
+.brand__dot { fill: var(--accent); }

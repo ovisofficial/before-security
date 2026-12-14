@@ -1,0 +1,6 @@
+{
+  "//": "node --test tests/unit/ 는 Node 22에서 디렉터리를 하나의 모듈로 실행한다(→ index.js). index.js가 *.test.mjs를 모두 불러온다.",
+  "type": "module",
+  "private": true,
+  "main": "index.js"
+}

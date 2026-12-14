@@ -191,7 +191,7 @@ body.no-gl #s-reveal .flat{display:block}
 /* The Pause 심볼: 세로 막대(멈춤) 다음 원(클릭 지점) */
 .pause{display:block;overflow:visible}
 .pause .bar{fill:currentColor;transform-origin:50% 100%;transform-box:fill-box}
-.pause .dot{fill:currentColor;transform-origin:50% 50%;transform-box:fill-box}
+.pause .dot{fill:var(--clarity-600);transform-origin:50% 50%;transform-box:fill-box} /* shared/brand/symbol.svg: 원은 강조색 */
 .draw .pause .bar{animation:pBar .7s var(--ease) both}
 .draw .pause .dot{animation:pDot .6s var(--ease) .75s both}
 @keyframes pBar{from{transform:scaleY(0)}to{transform:none}}
@@ -423,6 +423,48 @@ body.print *,body.print *::before,body.print *::after{transition:none!important;
 body.print #hint,body.print #edited-badge,body.print #progress{display:none!important}
 
 /* ---------- 움직임 줄이기 ---------- */
+/* ---------- 가독성 하한 (creative review) ----------
+   1920×1080 무대 기준: 슬라이드 본문 28px 이상, 출처·라벨 같은 보조 글자 20px 이상.
+   1280×720 프로젝터에서 무대가 2/3로 줄어도 뒤에서 읽히게 하기 위한 값입니다. */
+.eyebrow{font-size:26px}
+.eyebrow .act{font-size:20px}
+.body{font-size:28px}
+.src{font-size:22px}
+.tag{font-size:22px}
+.kind{font-size:18px}
+#s-night .sheet .app{font-size:22px}
+#s-night .sheet dl{font-size:28px}
+.axis{font-size:22px}
+#s-fatigue .tl .mk .l{font-size:28px}
+#s-fatigue .tl .scale{font-size:22px}
+#s-fatigue .facts .f p.body{font-size:28px}
+#s-asym .nat .mini .r{font-size:24px}
+#s-asym .nat li{font-size:28px}
+#s-asym .nat .an{font-size:28px}
+#s-reveal .flat .pl span{font-size:28px}
+#s-reveal .src.tr{font-size:22px}
+#s-products .prod .who{font-size:26px}
+#s-products .prod .path{font-size:24px}
+#s-products .sync{font-size:24px}
+#s-live .cues li{font-size:28px}
+#s-live .cues li .dv{font-size:20px}
+#s-live .qrbox p{font-size:24px}
+#s-live .qrbox .u{font-size:20px}
+#s-live .links a{font-size:28px}
+#s-live .links a span{font-size:22px}
+#s-live .fallback{font-size:22px}
+#s-live .fallback kbd{font-size:20px}
+#s-flow .st .k{font-size:24px}
+#s-flow .st p{font-size:28px}
+#s-flow .vs .k{font-size:22px}
+#s-flow .note{font-size:28px}
+#s-proof h3{font-size:28px}
+#s-proof .suites li{font-size:26px;padding:8px 0}
+#s-proof .suites .env{font-size:20px}
+#s-proof .upd{font-size:20px}
+#s-proof .lim li{font-size:28px}
+#s-close .readhint{font-size:22px}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
 }

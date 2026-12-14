@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-14T09:15:46.732Z",
-  "pass": 59,
-  "total": 59,
+  "at": "2026-12-14T09:22:01.528Z",
+  "pass": 65,
+  "total": 65,
   "results": [
     {
       "name": "mock 조직 생성(초대 코드 받음)",
@@ -189,6 +189,16 @@
       "detail": ""
     },
     {
+      "name": "메모: 서버 저장 후 타임라인, 전화번호 가림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "메모: 원래 번호가 화면·저장 어디에도 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "과제: 했어요 → 되돌리기 가능",
       "ok": true,
       "detail": ""
@@ -246,12 +256,22 @@
     {
       "name": "오프라인: 재연결 후 자동 전송 → 사건 화면",
       "ok": true,
-      "detail": "http://127.0.0.1:8093/m/?backend=mock&as=minji#/incident/fc475e58-8697-4727-b4e1-81826905b470"
+      "detail": "http://127.0.0.1:8090/m/?backend=mock&as=minji#/incident/28056edf-621e-4fc1-a234-57378d0bd97a"
     },
     {
       "name": "오프라인: 같은 보고 1건만(중복 없음)",
       "ok": true,
       "detail": "count=1"
+    },
+    {
+      "name": "오늘: 지금 할 일 최대 3개 + 더 보기",
+      "ok": true,
+      "detail": "todo=3 more=1"
+    },
+    {
+      "name": "오늘: 요약 h1",
+      "ok": true,
+      "detail": "지금 할 일이 5개 있어요"
     },
     {
       "name": "axe 0건 (today)",
@@ -286,12 +306,22 @@
     {
       "name": "서비스워커 등록(scope ./ → /m/)",
       "ok": true,
-      "detail": "http://127.0.0.1:8093/m/"
+      "detail": "http://127.0.0.1:8090/m/"
     },
     {
       "name": "manifest: 이름·scope·display",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "manifest 아이콘·apple-touch-icon(../shared/brand/) 응답 200",
+      "ok": true,
+      "detail": "200,200,200,200 / 200"
+    },
+    {
+      "name": "not_ready: 서버 준비 중 화면 + 백업 모드 링크",
+      "ok": true,
+      "detail": "./?backend=mock"
     },
     {
       "name": "페이지 오류(pageerror) 없음",

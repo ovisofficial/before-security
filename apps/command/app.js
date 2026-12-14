@@ -12,8 +12,10 @@ let h, icon;
 
 const QS = new URLSearchParams(location.search);
 let MODE = QS.get('backend') === 'mock' ? 'mock' : 'supabase'; // config.backendMode()로 다시 정함(localStorage 플래그 포함)
-const LS_ORG = 'before.command.org';
-const LS_NAME = 'before.command.name';
+// 같은 브라우저에서 탭마다 다른 사람(?as=)으로 시연할 수 있게 키를 나눈다
+const LS_SUFFIX = `${QS.get('backend') || 'default'}:${QS.get('as') || ''}`;
+const LS_ORG = `before.command.org:${LS_SUFFIX}`;
+const LS_NAME = `before.command.name:${LS_SUFFIX}`;
 
 /* ------------------------------------------------------------------ */
 /* 라벨 (엔진·전이 모듈이 주면 그것을 쓰고, 없을 때만 아래 값)               */
@@ -826,24 +828,24 @@ function viewDetail() {
     h('div', { class: 'notice__body' }, h('p', { text: '최신 내용을 가져오지 못했어요. 지금 보이는 것은 마지막으로 받은 내용이에요.' }),
       h('button', { type: 'button', class: 'btn btn--quiet btn--sm', onclick: async () => { await loadDetail(d.id); render(); } }, icon('refresh', { size: 'sm' }), '다시 불러오기'))) : null;
 
+  // 위: 이해(의도 ↔ 요청)와 판단(지금 할 일 하나)을 나란히 → 가운데: 관계망(전체 폭, 글자가 읽히는 크기)
+  // → 아래: 근거·노출·기록(왼쪽)과 대응 작업(오른쪽, 따라 내려옴)
+  const top = h('div', { class: 'det-top' }, secCompare(inc, a), secNextAction(d));
   const left = h('div', { class: 'det-left stack stack--lg' },
     secSummary(inc, a),
-    secGraph(d),
     secExposures(d),
     secTimeline(d));
   const right = h('aside', { class: 'det-right stack stack--lg', 'aria-label': '대응' },
-    secNextAction(d),
     d.tasks.length ? secTasks(d) : secPlan(d),
     d.tasks.length ? secPlan(d) : null,
     secNotes(d),
     secClose(d));
 
-  return h('div', { class: 'view view--detail' }, header, conflict, stale, h('div', { class: 'det-split' }, left, right));
+  return h('div', { class: 'view view--detail' }, header, conflict, stale, top, secGraph(d), h('div', { class: 'det-split' }, left, right));
 }
 
 /* ----- 요약: 의도 vs 요청 비교 + 엔진 분석 스냅샷 ----- */
-function secSummary(inc, a) {
-  const req = inc.request || {};
+function requestRows(req) {
   const rows = [];
   for (const [k, label] of REQUEST_FIELDS) {
     let v = req[k];
@@ -855,6 +857,11 @@ function secSummary(inc, a) {
     else if (k === 'repeatCount') v = `${v}번`;
     rows.push(h('dt', { text: label }), h('dd', { class: k === 'text' ? 'req-text' : null, text: String(v) }));
   }
+  return rows;
+}
+
+function secCompare(inc, a) {
+  const req = inc.request || {};
   const mismatch = inc.level === 'mismatch' || inc.level === 'caution';
   const compare = h('div', { class: ['compare', `compare--${inc.level || 'unknown'}`] },
     h('div', { class: 'compare__side' },
@@ -868,15 +875,21 @@ function secSummary(inc, a) {
       h('p', { class: 'compare__value', text: kindLabel(inc.kind) + (req.service ? ` · ${req.service}` : '') })),
     h('p', { class: 'visually-hidden', text: `비교 결과: ${levelLabel(inc.level)}` }));
 
-  const signals = Array.isArray(a.signals) ? a.signals : [];
-  return h('section', { class: 'panel det-sec', 'aria-labelledby': 'sec-summary' },
-    sectionHead('요약', a.engine_version ? `규칙 엔진 ${a.engine_version} · 보고 당시 분석` : '보고 당시 분석', 'sec-summary'),
+  return h('section', { class: 'panel det-sec det-compare', 'aria-labelledby': 'sec-summary' },
+    sectionHead('요약', a.engine_version ? `규칙 엔진 ${a.engine_version} · 보고 당시 분석 · 최종 판정 아님` : '보고 당시 분석', 'sec-summary'),
     compare,
     a.meaning ? h('p', { class: 'meaning', text: a.meaning }) : null,
-    a.question ? h('p', { class: 'question' }, h('span', { class: 'question__label', text: '직원에게 물어볼 질문' }), h('span', { text: a.question })) : null,
+    a.question ? h('p', { class: 'question' }, h('span', { class: 'question__label', text: '직원에게 물어볼 질문' }), h('span', { text: a.question })) : null);
+}
+
+function secSummary(inc, a) {
+  const req = inc.request || {};
+  const rows = requestRows(req);
+  const signals = Array.isArray(a.signals) ? a.signals : [];
+  return h('section', { class: 'panel det-sec', 'aria-labelledby': 'sec-signals' },
+    sectionHead('신호와 근거', '관찰 = 요청에서 직접 봄 · 추정 = 해석', 'sec-signals'),
     h('div', { class: 'sum-grid' },
       h('div', null,
-        h('h3', { class: 'sub-title', text: '신호와 근거' }),
         signals.length ? h('ul', { class: 'signals', role: 'list' }, signals.map(sg => h('li', { class: 'signal' },
           h('span', { class: ['basis', `basis--${sg.basis || 'inferred'}`] }, icon(sg.basis === 'observed' ? 'check' : 'help-circle', { size: 'sm' }), h('span', { text: sg.basis === 'observed' ? '관찰' : '추정' })),
           h('div', null, h('p', { class: 'signal__label', text: sg.label }), sg.evidence ? h('p', { class: 'signal__ev', text: sg.evidence }) : null))))
@@ -899,6 +912,8 @@ function secGraph(d) {
     const id = typeof node === 'string' ? node : node?.id;
     S.selectedNode.set(inc.id, id);
     fillNodeDetail(side, model, id, d);
+    const r = side.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 56) side.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     wrap.querySelectorAll('[data-node-id]').forEach(el => {
       const on = el.dataset.nodeId === id;
       el.classList.toggle('is-selected', on);
@@ -970,18 +985,20 @@ function fillNodeDetail(side, model, id, d) {
   const linkedTasks = edges.map(other).filter(n => n && (n.type === 'task' || n.kind === 'task')).map(n => d.tasks.find(t => t.id === (n.ref || n.taskId || n.id?.replace(/^task[:-]/, '')))).filter(Boolean);
   const tasks = [...new Map([...relTasks, ...linkedTasks].map(t => [t.id, t])).values()];
   const ev = node.evidence || node.detail || node.description;
-  ui.replace(side,
+  ui.replace(side, h('div', { class: 'graph-side__main' },
     h('p', { class: 'eyebrow', text: node.typeLabel || node.columnLabel || node.type || '' }),
     h('h3', { class: 'graph-side__title', text: node.label }),
-    node.certainty ? ui.certaintyBadge(node.certainty === 'observed' ? 'confirmed' : node.certainty) : null,
-    ev ? h('p', { class: 't-small', text: Array.isArray(ev) ? ev.join(' · ') : String(ev) }) : null,
-    edges.length ? h('ul', { class: 'graph-side__rel', role: 'list' }, edges.map(e => {
+    node.certainty === 'observed' ? ui.badge('neutral', G.CERTAINTY_TEXT?.observed || '관찰', { iconName: 'check' })
+      : node.certainty ? ui.certaintyBadge(node.certainty) : null,
+    node.sub ? h('p', { class: 't-small t-muted', text: node.sub }) : null,
+    ev ? h('p', { class: 't-small', text: Array.isArray(ev) ? ev.join(' · ') : String(ev) }) : null),
+    h('div', null, h('h4', { class: 'sub-title', text: '연결' }), edges.length ? h('ul', { class: 'graph-side__rel', role: 'list' }, edges.map(e => {
       const o = other(e); if (!o) return null;
       return h('li', null, h('span', { class: 't-muted', text: `${e.label || '연결'} · ` }), h('span', { text: o.label }));
-    })) : null,
-    h('h4', { class: 'sub-title', text: '관련 조치' }),
-    tasks.length ? h('ul', { class: 'graph-side__tasks', role: 'list' }, tasks.map(t => h('li', null, ui.taskBadge(t.status), h('span', { text: ` ${t.title}` }))))
-      : h('p', { class: 't-small t-muted', text: '연결된 조치가 아직 없어요.' }));
+    })) : h('p', { class: 't-small t-muted', text: '연결 없음' })),
+    h('div', null, h('h4', { class: 'sub-title', text: '관련 조치' }),
+      tasks.length ? h('ul', { class: 'graph-side__tasks', role: 'list' }, tasks.map(t => h('li', null, ui.taskBadge(t.status), h('span', { text: ` ${t.title}` }))))
+        : h('p', { class: 't-small t-muted', text: '연결된 조치가 아직 없어요. 대응 계획을 보내면 여기에 이어져요.' })));
 }
 
 /* ----- 노출 정보 ----- */

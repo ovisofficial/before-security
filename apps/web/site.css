@@ -44,6 +44,9 @@ html.is-redirecting body { visibility: hidden; }
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-height: 44px; }
 .brand__mark { width: 24px; height: 24px; fill: currentColor; }
+/* shared/brand/symbol.svg와 같은 규칙: 막대는 글자색, 원은 강조색 */
+.brand__mark circle { fill: var(--clarity-600); }
+.site-header[data-tone="dark"] .brand__mark circle { fill: var(--night-accent); }
 .brand__word { font-weight: 800; letter-spacing: var(--tracking-wordmark); font-size: 17px; }
 .site-nav { margin-left: auto; }
 .site-nav ul { display: flex; gap: var(--sp-1); list-style: none; padding: 0; }
@@ -95,16 +98,17 @@ html.is-redirecting body { visibility: hidden; }
 .tone-dark .section-lede strong { color: var(--night-text); font-weight: var(--fw-semibold); }
 
 /* ---------- 심볼 The Pause: 막대(멈춤) → 한 박자 → 원(클릭 지점) ---------- */
+/* 비율은 shared/brand/symbol.svg와 같게: 막대 높이 = 원 지름×2, 막대 너비 = 지름×0.45, 간격 = 지름×0.5 */
 .pause { display: inline-flex; align-items: center; gap: 18px; height: 72px; }
-.pause__bar { width: 10px; height: 72px; border-radius: 2px; background: currentColor; transform-origin: 50% 100%; }
-.pause__dot { width: 34px; height: 34px; border-radius: 50%; background: var(--night-accent); }
+.pause__bar { width: 16px; height: 72px; border-radius: 4px; background: currentColor; transform-origin: 50% 100%; }
+.pause__dot { width: 36px; height: 36px; border-radius: 50%; background: var(--night-accent); }
 .hero .pause__bar { animation: bar-in 700ms var(--ease) 150ms both; }
 .hero .pause__dot { animation: dot-in 520ms var(--ease) 1250ms both; }
 @keyframes bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes dot-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
 .pause--still { color: var(--ink-900); height: 56px; gap: 14px; }
-.pause--still .pause__bar { width: 8px; height: 56px; }
-.pause--still .pause__dot { width: 26px; height: 26px; background: var(--clarity-600); }
+.pause--still .pause__bar { width: 13px; height: 56px; border-radius: 3px; }
+.pause--still .pause__dot { width: 28px; height: 28px; background: var(--clarity-600); }
 
 /* ---------- HERO ---------- */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 120px 0 112px; overflow: hidden; }
@@ -399,8 +403,8 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
   .site-header__inner { height: 56px; }
   .hero { padding: 104px 0 96px; align-items: flex-end; }
   .pause { height: 56px; gap: 14px; }
-  .pause__bar { height: 56px; width: 8px; }
-  .pause__dot { width: 26px; height: 26px; }
+  .pause__bar { height: 56px; width: 13px; border-radius: 3px; }
+  .pause__dot { width: 28px; height: 28px; }
   .moment__grid { grid-template-columns: 1fr; }
   .context { grid-template-columns: 1fr; }
   .context__item + .context__item { border-left: 0; padding-left: 0; border-top: 1px solid var(--night-line); }

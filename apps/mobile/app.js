@@ -133,11 +133,7 @@ function renderBanners() {
   const list = [];
   const offline = !navigator.onLine || S.status?.conn === 'offline';
   if (offline) list.push(ui.banner('offline'));
-  if (S.notReady && MODE !== 'mock') {
-    const b = ui.banner('not_ready');
-    b.append(h('a', { class: 'btn btn--quiet m-banner-action', href: backupHref() }, '백업 모드'));
-    list.push(b);
-  }
+  // 서버 준비 중(not_ready)은 전용 화면(viewNotReady)이 안내하므로 띠를 겹쳐 띄우지 않는다
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (!standalone && !store.get(LS.install) && S.org && (installEvt || isIOS) && /^#\/today/.test(location.hash)) {

@@ -262,7 +262,8 @@ const P = {
   consent: /(동의|agree|consent|약관)/i,
   login: /(로그인\s*(승인|요청|시도)|새로운?\s*기기|새\s*기기|인증\s*요청|본인이\s*맞|승인\s*하시|sign[\s-]*in\s*(request|attempt)|new\s*device|2단계)/i,
   secret: /(비밀\s*번호|인증\s*번호|OTP|보안\s*코드|password|verification\s*code)/i,
-  close: /(^\s*[xX×✕✖╳]\s*$|닫기|close|skip|건너뛰기)/im,
+  // 한 줄에 X만 있는 OCR 결과 + 사람이 말로 적은 'X 버튼', '[X]'
+  close: /(^\s*[xX×✕✖╳]\s*$|(?:^|[^A-Za-z])[xX×✕✖╳]\s*(?:버튼|표시|모양|아이콘)|\[\s*[xX×✕✖╳]\s*\]|닫기|close|skip|건너뛰기)/im,
   ad: /(\bAD\b|광고|sponsored|스폰서|advertisement)/i,
   lure: /(당첨|축하합니다|무료|쿠폰|감염|바이러스|지금\s*(바로)?\s*(클릭|설치|다운)|설치하|다운로드|install|download|winner|virus)/i,
 };
@@ -820,11 +821,11 @@ function materialize(ruleId, priority, ctx) {
 
 /**
  * 사건 유형·의도·수준·노출 정보에 맞춘 대응 과제 목록.
- * @param {{kind, intent, level, exposures?:Array<{code, certainty}>, context?:{service?, request?, analysis?}}} input
+ * @param {{kind, intent, level, exposures?:Array<{code, certainty}>, context?:{service?, request?, analysis?}, max?:number}} input
  * @returns {Array<{rule_id,title,why,how,where_label,where_url,source_label,source_url,owner_role,priority}>}
  *   priority 1(지금 바로) → 3(여유 있을 때) 순으로 정렬. 직원 과제가 먼저.
  */
-export function planFor({ kind, intent, level, exposures = [], context = {} } = {}) {
+export function planFor({ kind, intent, level, exposures = [], context = {}, max } = {}) {
   const req = maskDeep(context.request || {});
   const analysis = context.analysis || null;
   const sigIds = new Set((analysis?.signals || []).map(s => s.id));
@@ -938,12 +939,18 @@ export function planFor({ kind, intent, level, exposures = [], context = {} } = 
     service: (req.service || context.service || '').trim(),
     perms: perms.length ? perms.map(p => PERMISSIONS[p].label).join('·') : '앱이 받은',
   };
+  // 서버 한도(계획 1번에 과제 20개)를 넘지 않게: 우선순위가 낮은 것부터 뺀다.
+  // 빠진 과제는 보안 담당자가 다음 계획으로 보낼 수 있다(사건당 50개까지).
+  const limit = Math.max(1, Math.min(PLAN_MAX_TASKS, Number(max) || PLAN_MAX_TASKS));
   return [...picked.entries()]
     .map(([id, p]) => materialize(id, p, ctx))
     .sort((a, b) => a.priority - b.priority
       || (a.owner_role === b.owner_role ? 0 : a.owner_role === E ? -1 : 1)
-      || RULE_ORDER.indexOf(a.rule_id) - RULE_ORDER.indexOf(b.rule_id));
+      || RULE_ORDER.indexOf(a.rule_id) - RULE_ORDER.indexOf(b.rule_id))
+    .slice(0, limit);
 }
+/** 계획 1번에 보낼 수 있는 과제 수(서버 before_send_plan과 같음) */
+export const PLAN_MAX_TASKS = 20;
 
 /** rule_id → 이 과제가 막으려는 잠재 피해 id 목록 (관계망용). 직접 추가한 과제는 [] */
 export function mitigatesOf(ruleId) { return (TASK_RULES[ruleId] && TASK_RULES[ruleId].mitigates) || []; }

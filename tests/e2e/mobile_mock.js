@@ -218,6 +218,12 @@ async function tabTo(page, predicateSrc, max = 30) {
     await audit(page, 'incident-plan');
     await shot(page, 'incident-plan', { toasts: true });
 
+    // 메모: 개인정보 형태는 보내기 전에 가림
+    await page.fill('#note-body', '어제 010-9876-5432 번호로도 전화가 왔었어요.');
+    await page.click('button:has-text("메모 보내기")');
+    await page.waitForSelector('.timeline__quote:has-text("●●●")', { timeout: 5000 }).then(() => check('메모: 서버 저장 후 타임라인, 전화번호 가림', true)).catch(() => check('메모: 서버 저장 후 타임라인, 전화번호 가림', false));
+    check('메모: 원래 번호가 화면·저장 어디에도 없음', !(await page.textContent('main')).includes('9876-5432'));
+
     // 했어요 → 되돌리기 → 했어요
     const empCount = await page.locator('.m-task button:has-text("했어요")').count();
     await page.locator('.m-task button:has-text("했어요")').first().click();
@@ -294,9 +300,24 @@ async function tabTo(page, predicateSrc, max = 30) {
     const same = all.filter(i => i.client_request_id === crid);
     check('오프라인: 같은 보고 1건만(중복 없음)', same.length === 1, `count=${same.length}`);
 
-    /* ---------- 7. 오늘(사건 있음) ---------- */
+    /* ---------- 7. 오늘(사건 있음 + 지금 할 일 최대 3개) ---------- */
+    const off = same[0];
+    if (off) {
+      await A('acknowledge', off.id, off.version);
+      const cur = await A('getIncident', off.id);
+      const many = await admin.evaluate(async () => {
+        const eng = await import('/shared/engine.js');
+        return eng.planFor({ kind: 'mfa_code', intent: 'not_initiated', level: 'mismatch', exposures: [{ code: 'financial', certainty: 'suspected' }, { code: 'password', certainty: 'suspected' }] }).filter(t => t.owner_role === 'employee').slice(0, 5);
+      });
+      await A('sendPlan', off.id, cur.version, many, '');
+    }
     await page.goto(MOBILE('minji', '#/today'));
     await page.waitForSelector('.m-case');
+    await page.waitForSelector('.m-todo', { timeout: 5000 }).catch(() => {});
+    const todoN = await page.locator('.m-todo').count();
+    const more = await page.locator('a:has-text("할 일"):has-text("더 보기")').count();
+    check('오늘: 지금 할 일 최대 3개 + 더 보기', todoN === 3 && more === 1, `todo=${todoN} more=${more}`);
+    check('오늘: 요약 h1', /지금 할 일이 \d+개 있어요/.test(await page.textContent('h1')), await page.textContent('h1'));
     await audit(page, 'today');
     await shot(page, 'today');
 
@@ -353,6 +374,17 @@ async function tabTo(page, predicateSrc, max = 30) {
     check('서비스워커 등록(scope ./ → /m/)', !!reg && reg.endsWith('/m/'), reg || 'none');
     const man = await p2.evaluate(async () => (await fetch('manifest.webmanifest')).json());
     check('manifest: 이름·scope·display', man.name === 'BEFORE Mobile' && man.short_name === 'BEFORE' && man.scope === './' && man.display === 'standalone');
+    const iconStatus = await p2.evaluate(async icons => Promise.all(icons.map(async i => (await fetch(i.src)).status)), man.icons);
+    const touch = await p2.evaluate(async () => (await fetch(document.querySelector('link[rel=apple-touch-icon]').href)).status);
+    check('manifest 아이콘·apple-touch-icon(../shared/brand/) 응답 200', iconStatus.every(x => x === 200) && touch === 200, `${iconStatus.join(',')} / ${touch}`);
+    // 실제 백엔드에 v3 스키마가 없을 때(not_ready): Supabase 응답을 PGRST202로 흉내
+    const p3 = await ctx2.newPage();
+    await p3.route(/supabase\.co/, r => r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) }));
+    await p3.goto(`${BASE}/m/`);
+    const nr = await p3.waitForSelector('h1:has-text("서버를 준비하고 있어요")', { timeout: 15000 }).then(() => true).catch(() => false);
+    const nrLink = nr ? await p3.getAttribute('a:has-text("백업 시연 모드로 열기")', 'href') : null;
+    check('not_ready: 서버 준비 중 화면 + 백업 모드 링크', nr && /backend=mock/.test(nrLink || ''), nrLink || '');
+    if (nr) await shot(p3, 'not-ready');
     await ctx2.close();
   } catch (e) { check('CSP·서비스워커 검사', false, e.message); }
 

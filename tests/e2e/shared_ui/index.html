@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko" data-app="command">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 앱과 같은 CSP: 인라인 스크립트·스타일 금지 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'">
+  <title>BEFORE 공용 UI 점검 페이지(테스트용)</title>
+  <link rel="icon" href="/shared/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/components.css">
+  <link rel="stylesheet" href="./gallery.css">
+  <script type="module" src="./gallery.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <main id="main" class="container stack" tabindex="-1" aria-busy="true"></main>
+</body>
+</html>

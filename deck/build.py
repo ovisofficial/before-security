@@ -76,6 +76,12 @@ def put_shot(m):
 
 html = re.sub(r'data-src="([a-z0-9\-]+\.png)"', put_shot, html)
 
+# 3-1) 파비콘: shared/brand/favicon.svg (있으면 data URI로 — 한 파일 유지)
+icon = repo / 'shared' / 'brand' / 'favicon.svg'
+icon_tag = (f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{base64.b64encode(icon.read_bytes()).decode()}">'
+            if icon.is_file() else '')
+html = html.replace('<!--__ICON__-->', icon_tag)
+
 # 4) 스크립트 인라인 + CSP
 html = html.replace('<script src="../vendor/three.min.js"></script>', inline_script(three))
 html = html.replace('<script src="../vendor/qrcode.js"></script>', inline_script(qr))

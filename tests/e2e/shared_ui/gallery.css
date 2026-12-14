@@ -1,0 +1,7 @@
+/* 점검 페이지 배치(테스트 전용) */
+.gal { display: grid; gap: var(--sp-6); padding-block: var(--sp-6); }
+.gal section { display: grid; gap: var(--sp-3); }
+.gal__row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.gal__graph { overflow-x: auto; }
+.gal__graph .graph { min-width: 900px; }
+.gal__brand img { height: 32px; }
