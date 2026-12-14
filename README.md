@@ -34,8 +34,8 @@ bash tools/build_all.sh /tmp/preview && python3 -m http.server 8000 --directory 
 
 ## 이전 버전으로 되돌리기
 - **소스까지 되돌리기(권장)**: 문제 커밋을 `git revert <커밋>` 후 push → 자동으로 테스트·재배포.
-- **배포만 잠깐 예전 버전으로**: Actions → 테스트 후 자동 배포 → **Run workflow** → `ref`에 예전 커밋 SHA나 태그(예: `v1.0-submit`) 입력. 소스 기록은 그대로 두고 그 버전으로 빌드해 배포합니다.
-- 제출 시점은 태그 `v1.0-submit`로 표시해 두었습니다. 큰 변경 전에는 `git tag v1.1 && git push --tags`처럼 태그를 남기세요.
+- **배포만 잠깐 예전 버전으로**: Actions → 테스트 후 자동 배포 → **Run workflow** → `ref`에 예전 커밋 SHA나 태그·브랜치(예: `release/v1.0-submit`) 입력. 소스 기록은 그대로 두고 그 버전으로 빌드해 배포합니다.
+- 제출 시점은 브랜치 `release/v1.0-submit`로 고정해 두었습니다. 큰 변경 전에는 `git branch release/v1.1 && git push origin release/v1.1`처럼 표시를 남기세요(GitHub의 Releases에서 태그를 만들어도 됩니다).
 - 모든 배포는 `docs/`의 커밋으로 남으므로 어느 시점이 배포됐는지 `git log -- docs`로 확인할 수 있습니다.
 
 ## Supabase(데이터) 운영
