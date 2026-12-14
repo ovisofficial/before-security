@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko" data-app="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BEFORE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="BEFORE Mobile — 클릭하기 전에, 이해할 권리. 받은 요청을 내 의도와 비교하고 보안팀과 함께 대응해요.">
+<title>BEFORE Mobile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../shared/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<div class="m-app" id="app">
+  <header class="m-top" id="top">
+    <a class="brand m-brand" href="#/today" aria-label="BEFORE 오늘 화면으로">
+      <span class="m-brand__mark" aria-hidden="true"><span class="m-brand__bar"></span><span class="m-brand__dot"></span></span>
+      <span class="brand__word">BEFORE</span>
+    </a>
+    <span class="m-top__org" id="org-name"></span>
+    <span class="m-top__conn" id="conn"></span>
+  </header>
+  <div class="m-banners" id="banners"></div>
+  <main id="main" class="m-main" tabindex="-1">
+    <noscript><p class="m-noscript">BEFORE Mobile은 자바스크립트가 필요해요.</p></noscript>
+  </main>
+  <div class="m-dock" id="dock"></div>
+  <nav class="m-tabs" id="tabs" aria-label="주 메뉴" hidden></nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "updated_at": null,
+  "note": "실제 실행 결과만 기록합니다. status가 not_run이면 숫자를 표시하지 않습니다.",
+  "suites": [
+    {"id": "db_local", "name": "DB 권한·상태 전이 (로컬 Postgres, Supabase 스텁)", "passed": null, "total": null, "env": "local postgres 16", "status": "not_run", "evidence": "tests/db/rls_v3_test.py"},
+    {"id": "db_live", "name": "실서버 보안 시험 (Supabase)", "passed": null, "total": null, "env": "Supabase", "status": "not_run", "evidence": "tests/db/live_v3_security.py"},
+    {"id": "unit", "name": "엔진·상태 전이·백업 모드 단위 시험", "passed": null, "total": null, "env": "node --test", "status": "not_run", "evidence": "tests/unit/"},
+    {"id": "e2e_mobile", "name": "Mobile 화면 시험 (백업 모드)", "passed": null, "total": null, "env": "Playwright, iPhone 13", "status": "not_run", "evidence": "tests/e2e/mobile_mock.js"},
+    {"id": "e2e_command", "name": "Command 화면 시험 (백업 모드)", "passed": null, "total": null, "env": "Playwright, 1440x900", "status": "not_run", "evidence": "tests/e2e/command_mock.js"},
+    {"id": "e2e_cross", "name": "PC·휴대폰 통합 흐름 (백업 모드)", "passed": null, "total": null, "env": "Playwright", "status": "not_run", "evidence": "tests/e2e/before_mock.js"},
+    {"id": "e2e_live", "name": "실서버 PC·휴대폰 양방향 동기화", "passed": null, "total": null, "env": "Supabase + GitHub Pages", "status": "not_run", "evidence": "tests/e2e/before_live.js"},
+    {"id": "v1_live", "name": "이전 버전(한번더) 실서버 회귀", "passed": null, "total": null, "env": "Supabase", "status": "not_run", "evidence": "app/tests/"}
+  ],
+  "live": null,
+  "rubric": null
+}

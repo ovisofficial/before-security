@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko" data-app="command">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>BEFORE Command · 보안 담당자</title>
+  <meta name="description" content="BEFORE Command — 직원이 보고한 의심 요청을 이해하고, 대응 계획을 보내고, 조치를 검증하는 보안 담당자 화면이에요. 훈련 시나리오 · 가상 데이터.">
+  <link rel="icon" href="../shared/brand/symbol.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components.css">
+  <link rel="stylesheet" href="./app.css">
+  <script src="../shared/vendor/qrcode.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div id="app" class="cmd" aria-busy="true">
+    <div class="cmd-boot" role="status">
+      <p class="t-muted">BEFORE Command를 여는 중이에요…</p>
+    </div>
+  </div>
+  <noscript>
+    <p class="cmd-noscript">BEFORE Command는 자바스크립트가 필요해요. 브라우저 설정에서 켜 주세요.</p>
+  </noscript>
+</body>
+</html>

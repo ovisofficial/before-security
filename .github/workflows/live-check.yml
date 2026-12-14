@@ -1,9 +1,16 @@
-# 실제 Supabase + 실제 배포 주소로 보안·실시간 동기화 검증(수동 실행).
-# 실제 DB에 '[자동테스트]' 팀이 생기므로 필요할 때만 실행하세요. 공개 publishable 키만 사용합니다.
+# 실제 배포 주소 + 실제 Supabase로 접속·보안·실시간 동기화를 점검합니다(수동 실행).
+# 실제 DB에 '[자동테스트]' 팀(v1)과 훈련 조직(v3)이 생기므로 필요할 때만 실행하세요. 공개 publishable 키만 사용합니다.
+# 순서: ① 배포 주소 접속(읽기 전용) → ② 한번더 v1 실서버 회귀 → ③ BEFORE v3 실서버 보안·동기화(파일이 있을 때만)
+# 각 단계는 앞 단계가 실패해도 계속 실행되고, 하나라도 실패하면 작업 전체가 실패로 표시됩니다.
 name: 실서버 점검(수동)
 
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: '점검할 배포 주소(끝에 / 포함). 비우면 GitHub Pages 기본 주소'
+        required: false
+        default: 'https://ovisofficial.github.io/before-security/'
 
 permissions:
   contents: read
@@ -11,15 +18,81 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      BASE_URL: ${{ inputs.base || 'https://ovisofficial.github.io/before-security/' }}
+      NETLIFY_URL: 'https://thriving-buttercream-0cd4a5.netlify.app/'
+      SHOT_DIR: ${{ github.workspace }}/live-shots
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - name: 실제 Supabase 보안 테스트
-        run: python3 app/tests/live_supabase_test.py
-      - name: 실제 배포 주소에서 2기기 실시간 동기화 테스트
+
+      - name: 배포 주소 접속 확인(HTTP 200) — /, /start/, /m/, /command/, /deck/, /prd/, /v1/
+        run: |
+          case "$BASE_URL" in */) ;; *) BASE_URL="$BASE_URL/";; esac
+          echo "기준 주소: $BASE_URL"
+          echo "배포된 버전: $(curl -fsS --max-time 20 "${BASE_URL}version.json?t=$RANDOM" || echo '확인 실패')"
+          fail=0
+          for p in "" start/ m/ command/ deck/ prd/ v1/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 3 "${BASE_URL}${p}")
+            echo "$code /$p"
+            if [ "$code" != 200 ]; then echo "::error::/$p 응답이 200이 아님($code)"; fail=1; fi
+          done
+          exit $fail
+
+      - name: Netlify 주소 확인(참고용 — 저장소 연결 전에는 경고만)
+        if: ${{ !cancelled() }}
+        run: |
+          final=$(curl -s -L -o /dev/null -w '%{http_code} %{url_effective}' --max-time 20 "$NETLIFY_URL" || true)
+          echo "Netlify 루트 → $final"
+          case "$final" in
+            "200 "*/deck/*) echo "루트가 /deck/으로 이동하고 200 응답";;
+            *) echo "::warning::Netlify 루트가 /deck/ 200으로 이어지지 않았어요($final). 기존 사이트에 저장소가 연결됐는지 확인하세요(GUIDE.md 5장).";;
+          esac
+
+      - name: 브라우저 준비
+        if: ${{ !cancelled() }}
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-          BASE=https://ovisofficial.github.io/before-security/ node app/tests/live_realtime_e2e.js
+          mkdir -p "$SHOT_DIR"
+
+      - name: 한번더 v1 — 실제 Supabase 보안 테스트
+        if: ${{ !cancelled() }}
+        run: python3 app/tests/live_supabase_test.py
+
+      - name: 한번더 v1 — 실제 배포 주소(/v1/)에서 2기기 실시간 동기화 테스트
+        if: ${{ !cancelled() }}
+        run: |
+          case "$BASE_URL" in */) ;; *) BASE_URL="$BASE_URL/";; esac
+          BASE="${BASE_URL}v1/" node app/tests/live_realtime_e2e.js
+
+      - name: BEFORE v3 — 실제 Supabase 보안 테스트(파일이 있을 때만)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f tests/db/live_v3_security.py ]; then
+            python3 tests/db/live_v3_security.py
+          else
+            echo "::notice::tests/db/live_v3_security.py 가 아직 없어 건너뜀"
+          fi
+
+      - name: BEFORE v3 — 실제 Supabase에서 PC·휴대폰 두 기기 양방향 동기화 테스트(파일이 있을 때만)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f tests/e2e/before_live.js ]; then
+            node tests/e2e/before_live.js
+          else
+            echo "::notice::tests/e2e/before_live.js 가 아직 없어 건너뜀"
+          fi
+
+      - name: 스크린샷·결과 파일 보관(있으면) — Actions 실행 화면의 Artifacts에서 내려받기
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-check-results
+          path: |
+            live-shots/
+            reports/live_sync.json
+          if-no-files-found: ignore
+          retention-days: 14

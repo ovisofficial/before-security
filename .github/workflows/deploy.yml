@@ -5,7 +5,7 @@ name: 테스트 후 자동 배포
 on:
   push:
     branches: [main]
-    paths: ['apps/**', 'shared/**', 'deck/**', 'prd/**', 'app/**', 'legacy/**', 'supabase/**', 'tests/**', 'tools/**', 'package.json', '.github/workflows/deploy.yml']
+    paths: ['apps/**', 'shared/**', 'deck/**', 'prd/**', 'app/**', 'legacy/**', 'supabase/**', 'tests/**', 'tools/**', 'reports/results.json', 'netlify.toml', 'package.json', '.github/workflows/deploy.yml']
   workflow_dispatch:
     inputs:
       ref:

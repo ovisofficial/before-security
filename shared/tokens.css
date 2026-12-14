@@ -1,0 +1,191 @@
+/* =====================================================================
+   BEFORE 디자인 토큰 — "Quiet Intelligence" (ARCHITECTURE §3.1)
+   - 라이트가 기본. 다크는 prefers-color-scheme 또는 <html data-theme="dark">.
+     <html data-theme="light">이면 시스템 설정과 상관없이 라이트로 고정.
+   - 상태색은 반드시 아이콘 + 문구와 함께 쓴다(색만으로 구분 금지).
+   - 앱별 바탕: <html data-app="mobile"> 따뜻한 종이, <html data-app="command"> 차가운 회색.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 잉크 */
+  --ink-900: #121417;
+  --ink-700: #2B2F36;
+  --ink-500: #5A616B;
+  --ink-300: #A3AAB3;
+  --ink-200: #D3D8DE;
+  --ink-100: #ECEEF1;
+
+  /* 바탕·표면 */
+  --paper: #F7F5F0;        /* 모바일: 따뜻한 종이 */
+  --paper-cool: #F4F5F7;   /* Command */
+  --surface: #FFFFFF;
+  --surface-sunken: #FAFAF8;
+
+  /* 브랜드 강조(명료함) */
+  --clarity-600: #2F54D9;
+  --clarity-100: #E8EDFF;
+
+  /* 의미 상태 — 글자색 / 배경 / 테두리 */
+  --state-unknown: #5A616B;      /* 확인 필요·모름: 점선 테두리 + 물음표 */
+  --state-unknown-bg: #F1F2F4;
+  --state-caution: #9A5B00;      /* 주의·불일치: 삼각형 */
+  --state-caution-bg: #FFF3DF;
+  --state-critical: #B42318;     /* 확인된 위험: 느낌표, 아껴 씀 */
+  --state-critical-bg: #FDECEA;
+  --state-active: #2F54D9;       /* 진행·통제 */
+  --state-active-bg: #E8EDFF;
+  --state-resolved: #1E7A4C;     /* 해결·안도: 체크 */
+  --state-resolved-bg: #E7F4EC;
+  --state-neutral: #2B2F36;      /* 불일치 신호를 찾지 못함(판정 아님): 실선 + 점 */
+  --state-neutral-bg: #ECEEF1;
+
+  /* 역할 별칭 — 컴포넌트는 가능하면 이 이름을 쓴다 */
+  --bg: var(--paper);
+  --text: var(--ink-900);
+  --text-2: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --line: var(--ink-200);
+  --line-strong: var(--ink-300);
+  --accent: var(--clarity-600);
+  --accent-bg: var(--clarity-100);
+  --accent-ink: #FFFFFF;          /* 강조 배경 위 글자 */
+  --focus: var(--clarity-600);
+  --overlay: rgba(18, 20, 23, .44);
+  --shadow-soft: 0 1px 2px rgba(18, 20, 23, .06);
+
+  /* 타이포 — Pretendard Variable(로컬), 외부 CDN 없음 */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-28: 28px;
+  --fs-36: 36px;
+  --fs-48: 48px;
+  --fs-64: 64px;
+  --fs-body: var(--fs-16);
+  --lh: 1.55;
+  --lh-tight: 1.25;
+  --tracking-title: -0.015em;
+  --tracking-display: -0.02em;
+  --tracking-wordmark: 0.04em;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* 간격 4pt */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* 반경 — 컨트롤 6px, 패널 10px(그 이상 금지) */
+  --r-control: 6px;
+  --r-panel: 10px;
+
+  /* 모션 — 점멸 금지 */
+  --dur-1: 120ms;  /* 피드백 */
+  --dur-2: 200ms;  /* 상태 */
+  --dur-3: 320ms;  /* 패널 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* 터치 */
+  --touch-min: 44px;
+  --touch-primary: 56px;
+
+  /* 관계망(graph.js) */
+  --graph-edge: var(--ink-300);
+  --graph-edge-strong: var(--ink-500);
+}
+
+/* 앱별 바탕 */
+:root[data-app="command"] { --bg: var(--paper-cool); }
+:root[data-app="mobile"]  { --fs-body: 17px; }
+
+/* ---------- 다크: 명시적 선택 ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink-900: #E9ECEF;
+  --ink-700: #C9CED4;
+  --ink-500: #A0A7B0;
+  --ink-300: #5F6670;
+  --ink-200: #272B32;
+  --ink-100: #1E2227;
+  --paper: #0F1114;
+  --paper-cool: #0F1114;
+  --surface: #171A1F;
+  --surface-sunken: #13161A;
+  --clarity-600: #7D98FF;
+  --clarity-100: #1B2444;
+  --state-unknown: #B4BAC2;
+  --state-unknown-bg: #1E2227;
+  --state-caution: #F2B661;
+  --state-caution-bg: #2B2110;
+  --state-critical: #FF8A80;
+  --state-critical-bg: #2E1614;
+  --state-active: #7D98FF;
+  --state-active-bg: #1B2444;
+  --state-resolved: #5CC98E;
+  --state-resolved-bg: #12261B;
+  --state-neutral: #E9ECEF;
+  --state-neutral-bg: #23272D;
+  --accent-ink: #0F1114;
+  --overlay: rgba(0, 0, 0, .6);
+  --shadow-soft: none;
+  --graph-edge: #4A515B;
+  --graph-edge-strong: #A0A7B0;
+}
+
+/* ---------- 다크: 시스템 설정(명시적 라이트가 아니면) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink-900: #E9ECEF;
+    --ink-700: #C9CED4;
+    --ink-500: #A0A7B0;
+    --ink-300: #5F6670;
+    --ink-200: #272B32;
+    --ink-100: #1E2227;
+    --paper: #0F1114;
+    --paper-cool: #0F1114;
+    --surface: #171A1F;
+    --surface-sunken: #13161A;
+    --clarity-600: #7D98FF;
+    --clarity-100: #1B2444;
+    --state-unknown: #B4BAC2;
+    --state-unknown-bg: #1E2227;
+    --state-caution: #F2B661;
+    --state-caution-bg: #2B2110;
+    --state-critical: #FF8A80;
+    --state-critical-bg: #2E1614;
+    --state-active: #7D98FF;
+    --state-active-bg: #1B2444;
+    --state-resolved: #5CC98E;
+    --state-resolved-bg: #12261B;
+    --state-neutral: #E9ECEF;
+    --state-neutral-bg: #23272D;
+    --accent-ink: #0F1114;
+    --overlay: rgba(0, 0, 0, .6);
+    --shadow-soft: none;
+    --graph-edge: #4A515B;
+    --graph-edge-strong: #A0A7B0;
+  }
+}
+
+/* 움직임 줄이기: 토큰 자체를 0에 가깝게(base.css에서 전역 처리도 함) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0.01ms;
+    --dur-2: 0.01ms;
+    --dur-3: 0.01ms;
+  }
+}
