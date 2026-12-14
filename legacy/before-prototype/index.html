@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEFORE — 클릭하기 전에, 이해할 권리</title>
+<meta name="claude:search" content="BEFORE는 클릭하기 전에 화면 속 버튼, 약관, 로그인 승인 요청의 의미를 쉬운 말로 설명해 주는 웹앱입니다. 화면 이미지를 올리거나 문구를 붙여넣고 하려는 행동을 고르면, 브라우저 안 OCR과 규칙 기반 분석으로 내 의도와 화면 요구를 나란히 비교해 충돌 없음, 주의 필요, 확인 불가로 알려 주고 음성으로 읽어 줍니다. 회원가입 동의, 가짜 광고 닫기 버튼, MFA 피로 공격 시연 시나리오가 들어 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#555,#aaa);--line:light-dark(#0b0b0b,#f4f4f4);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0);--card:light-dark(#f4f4f4,#161616);--warn:#ff5a1f;--ok:#17a34a;--unk:#7a7a7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.hero{background:var(--mint);color:#0b0b0b;padding:28px 16px 24px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hero .wrap{padding:0}
+.hero h1{font:700 clamp(36px,7vw,56px)/1 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.hero p{margin:8px 0 0;font-size:18px;font-weight:700}
+.hero small{display:block;margin-top:6px;font-size:14px;opacity:.8}
+main{padding:24px 0 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.box{border:2px solid var(--line);padding:18px;border-radius:4px;margin-bottom:20px}
+.box h2{font-size:20px;margin-bottom:12px}
+.step{display:inline-block;background:var(--ink);color:var(--bg);width:28px;height:28px;border-radius:50%;text-align:center;line-height:28px;font-size:14px;margin-right:8px}
+button,.btn{font:700 16px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{background:var(--card)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.intents button[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}
+textarea{width:100%;min-height:150px;font:16px/1.5 "Noto Sans KR",sans-serif;padding:10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.drop{border:2px dashed var(--line);padding:16px;text-align:center;border-radius:4px;margin-bottom:10px}
+.drop.on{background:var(--mint);color:#0b0b0b}
+#preview{max-width:100%;max-height:220px;display:none;margin:10px auto 0;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.bar{height:8px;background:var(--card);margin-top:8px;display:none}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.verdict{padding:20px;border-radius:4px;color:#fff;margin-bottom:16px}
+.verdict h3{font-size:clamp(28px,5vw,40px);font-weight:900}
+.verdict p{margin:6px 0 0;font-size:17px}
+.v-ok{background:var(--ok)}.v-warn{background:var(--warn)}.v-unk{background:var(--unk)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp div{background:var(--card);padding:14px;border-radius:4px}
+.cmp b{display:block;font-size:14px;color:var(--mute);font-weight:700}
+.cmp strong{font-size:19px}
+.cmp ul{margin:6px 0 0;padding-left:18px}
+.mis{border-left:6px solid var(--warn);padding:10px 14px;background:var(--card);margin-bottom:16px}
+.items{list-style:none;padding:0;margin:0 0 16px}
+.items li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--card)}
+.tag{flex:none;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}
+.t-req{background:#333}.t-opt{background:var(--warn)}.t-all{background:#b00020}.t-info{background:var(--unk)}.t-ok{background:var(--ok)}
+.known{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:520px){.known{grid-template-columns:minmax(0,1fr)}}
+.known div{padding:12px;border:2px solid var(--card);border-radius:4px}
+.known h4{margin:0 0 4px;font-size:15px}
+.known ul{margin:0;padding-left:18px;font-size:15px}
+.advice{background:var(--mint);color:#0b0b0b;padding:14px;border-radius:4px;font-weight:700;margin-bottom:12px}
+.ask{border:2px solid var(--warn);padding:14px;border-radius:4px;margin-bottom:16px}
+.ask p{margin:0 0 10px;font-weight:700;font-size:18px}
+.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.priv{background:var(--card);padding:16px;border-radius:4px;font-size:15px}
+.priv ul{margin:6px 0 0;padding-left:18px}
+footer{border-top:2px solid var(--line);padding:16px 0;font-size:14px;color:var(--mute)}
+.lgrid{max-width:820px}
+@media(max-width:860px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.slabel{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--mute)}.site{position:relative;border:10px solid #c9cdd3;border-top-width:0;border-radius:10px;overflow:hidden;background:#eef1f5;color:#111;font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif}
+.chrome{display:flex;align-items:center;gap:6px;background:#c9cdd3;margin:0 -10px;padding:8px 10px;font-size:13px;color:#444}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}.chrome span{background:#fff;border-radius:99px;padding:2px 10px;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mock{padding:16px 16px 200px;min-height:460px}#dock{position:absolute;right:12px;bottom:12px;width:min(340px,calc(100% - 24px))}
+.m-card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:18px;color:#111}
+.m-card h3{font-size:22px;margin-bottom:8px}.m-card label{display:flex;gap:8px;align-items:center;padding:7px 0;font-size:15px;cursor:pointer}
+.m-card input{width:20px;height:20px;flex:none}
+.m-all{background:#fff4c2;font-weight:900;font-size:17px!important;padding:12px 10px!important;border-radius:6px;margin-bottom:6px}
+.m-go{background:#2f6bff;color:#fff;border:0;width:100%;margin-top:10px}
+.m-ad{position:relative;background:linear-gradient(135deg,#ffe14d,#ff7a00);border-radius:8px;padding:22px 16px 16px;margin:12px 0;color:#111}
+.m-adtag{position:absolute;top:6px;left:8px;font-size:11px;background:#0006;color:#fff;padding:0 6px;border-radius:4px}
+.m-x{position:absolute;top:6px;right:8px;width:30px;height:30px;line-height:30px;text-align:center;background:#0008;color:#fff;border-radius:50%;text-decoration:none;font-size:16px}
+.m-cta{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none}
+.m-mfa{text-align:center}.m-mfa .row{justify-content:center}.m-mfa .m-go{width:auto;margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>BEFORE</h1>
+<p>클릭하기 전에, 이해할 권리.</p>
+<small style="font-size:16px;opacity:1">BEFORE는 어떤 웹사이트 위에서든 뜨는 작은 보안 알림이에요. 아래 회색 창은 평범한 <b>예시 사이트</b>이고, 그 위 구석에 뜨는 <b>초록 알림이 BEFORE</b>입니다. 예시 사이트에서 체크박스와 버튼을 눌러 보세요.</small>
+</div></header>
+
+<main class="wrap">
+<section class="box live">
+<h2>라이브 데모: 화면 바로 옆에서 작동하는 BEFORE</h2>
+<p class="note" style="margin:0 0 10px">왼쪽은 예시 웹사이트 화면입니다. 화면 구석에 BEFORE 알림이 가볍게 뜹니다. 체크박스를 누르면 알림이 바로 바뀌고, ‘왜요?’를 누르면 한 단계씩 설명해 줍니다.</p>
+<div class="row" id="mtabs" style="margin-bottom:12px">
+<button data-m="A" aria-pressed="true">A. 회원가입 동의</button>
+<button data-m="B" aria-pressed="false">B. 가짜 광고 X</button>
+<button data-m="C" aria-pressed="false">C. 로그인 승인 알림</button>
+</div>
+<div class="lgrid">
+<p class="slabel">예시 사이트 화면 (BEFORE가 아닌, 우리가 흔히 보는 웹사이트)</p><div class="site"><div class="chrome"><i></i><i></i><i></i><span id="murl">https://new-shop.example/join</span></div><div id="mock"></div><div id="dock"></div></div>
+</div>
+</section>
+
+<section class="box">
+<h2>내 브라우저의 어떤 사이트에서든 쓰기</h2>
+<ol style="margin:0 0 12px;padding-left:20px">
+<li>아래 버튼을 브라우저 북마크바로 끌어다 놓으세요. (북마크바가 안 보이면 Ctrl+Shift+B)</li>
+<li>회원가입, 광고, 로그인 승인 화면에서 그 북마크를 누르세요.</li>
+<li>화면 오른쪽 아래에 BEFORE 알림이 떠서 그 페이지를 바로 분석하고, 문제 되는 체크박스나 가짜 닫기 버튼에 테두리를 쳐 줍니다. 한 번 더 누르면 닫혀요.</li>
+</ol>
+<div class="row"><a id="bm" class="btn pri" style="text-decoration:none" href="#">BEFORE 분석</a><button id="bmcopy">북마클릿 주소 복사</button><span class="note" id="bmmsg" style="margin:0"></span></div>
+<p class="note">끌어다 놓기가 안 되면, ‘주소 복사’를 누른 뒤 새 북마크를 만들고 URL 칸에 붙여넣으세요. 일부 사이트는 보안 정책으로 북마클릿 실행을 막을 수 있습니다. 페이지 글자만 브라우저 안에서 읽고 어디로도 보내지 않습니다.</p>
+</section>
+
+<details style="margin-top:24px"><summary style="cursor:pointer;font-weight:700;font-size:18px;min-height:44px">보조 기능: 스크린샷이나 문구로 분석하기</summary>
+<div class="grid" style="margin-top:12px">
+<div>
+<section class="box">
+<h2><span class="step">1</span>무엇을 하려고 하나요?</h2>
+<div class="row intents" id="intents">
+<button data-i="signup" aria-pressed="true">회원가입</button>
+<button data-i="adclose" aria-pressed="false">광고 닫기</button>
+<button data-i="login" aria-pressed="false">로그인 / 승인</button>
+</div>
+</section>
+
+<section class="box">
+<h2><span class="step">2</span>지금 보고 있는 화면</h2>
+<div class="drop" id="drop">
+<div class="row" style="justify-content:center">
+<label class="btn" for="file">이미지 올리기</label>
+<input type="file" id="file" accept="image/*" hidden>
+<button id="share">화면 공유로 캡처</button>
+</div>
+<p class="note">스크린샷을 끌어다 놓거나 Ctrl+V로 붙여넣어도 됩니다. 비밀번호가 보이는 화면은 올리지 마세요.</p>
+<img id="preview" alt="올린 화면 미리보기">
+<div class="bar" id="bar"><i></i></div>
+<p class="note" id="ocrStatus"></p>
+</div>
+<label for="txt"><b>화면 속 문구</b> (OCR 결과가 여기에 들어오며, 직접 고치거나 붙여넣을 수 있어요)</label>
+<textarea id="txt" placeholder="예: [필수] 서비스 이용약관 동의&#10;[선택] 마케팅 정보 수신 동의"></textarea>
+<div class="row" style="margin-top:10px">
+<button class="pri" id="run">분석하기</button>
+<button id="clear">지우기</button>
+</div>
+</section>
+
+<section class="box">
+<h2>시연 시나리오</h2>
+<p class="note" style="margin:0 0 10px">샘플 화면 문구를 바로 불러와 분석합니다.</p>
+<div class="row">
+<button data-demo="A">A. 회원가입 전체 동의</button>
+<button data-demo="B">B. 가짜 광고 X 버튼</button>
+<button data-demo="C">C. 요청 안 한 로그인 승인</button>
+<button data-demo="D">D. 필수 항목만 있는 화면</button>
+</div>
+</section>
+</div>
+
+<div>
+<section class="box" aria-live="polite">
+<h2><span class="step">3</span>BEFORE의 분석</h2>
+<div class="row" style="margin-bottom:12px">
+<button id="speak">🔊 음성으로 듣기</button>
+<button id="stop">멈춤</button>
+<label class="row" style="gap:6px;font-size:15px"><input type="checkbox" id="auto" checked style="width:20px;height:20px"> 분석 후 자동으로 읽기</label>
+</div>
+<div id="out"><div class="empty">하려는 행동을 고르고 화면을 올리거나, 시연 시나리오를 눌러 보세요.</div></div>
+</section>
+
+<section class="priv">
+<b>개인정보 보호 설계</b>
+<ul>
+<li>화면 이미지와 추출한 문구는 외부 서버로 보내지 않고, 저장하지도 않습니다.</li>
+<li>OCR은 브라우저 안에서 Tesseract.js로 실행됩니다. 처음 한 번 문자 인식 모델만 내려받습니다.</li>
+<li>생성형 AI API를 쓰지 않습니다. 규칙 기반으로만 판단합니다.</li>
+<li>다른 사이트의 버튼을 대신 누르거나 권한을 바꾸지 않습니다. 최종 판단은 언제나 사용자의 몫입니다.</li>
+<li>‘충돌 없음’은 사이트가 안전하다는 인증이 아닙니다.</li>
+</ul>
+</section>
+</div>
+</div>
+</details>
+</main>
+<footer><div class="wrap">BEFORE · 인간 중심 사이버 안보 MVP · 안보 해커톤 출품작 · 시연 시나리오의 문구는 예시입니다.</div></footer>
+
+<script>
+function beforeEngine(scope,dock){
+scope=scope||document.body;
+const pid=dock?'before-dock':'before-panel';
+const prev=document.getElementById(pid);
+if(prev){prev.remove();if(prev.__clear)prev.__clear();if(!dock)return}
+const host=document.createElement('div');host.id=pid;
+if(dock){dock.innerHTML='';dock.appendChild(host)}
+else{host.style.cssText='position:fixed;bottom:16px;right:16px;width:340px;max-width:calc(100vw - 32px);z-index:2147483647';document.documentElement.appendChild(host)}
+const sh=host.attachShadow({mode:'open'});
+const R={
+all:/(전체\s*동의|모두\s*동의|약관\s*전체|agree\s*(to\s*)?all|accept\s*all)/i,
+req:/(필수|required)/i,opt:/(선택|optional)/i,
+mkt:/(마케팅|광고|홍보|이벤트|혜택|프로모션|marketing|newsletter|SMS|푸시)/i,
+third:/(제\s*3\s*자|제삼자|third[\s-]*part|외부\s*제공|제휴사|파트너)/i,
+consent:/(동의|agree|consent|약관)/i,
+login:/(로그인\s*(승인|요청|시도)|새로운?\s*기기|새\s*기기|인증\s*요청|본인이\s*맞|sign[\s-]*in\s*(request|attempt)|new\s*device)/i,
+secret:/(비밀번호|인증\s*번호|OTP|보안\s*코드|password|verification\s*code)/i,
+close:/^\s*(x|×|✕|✖|╳|닫기|close|skip|광고\s*닫기|건너뛰기)\s*$/i,
+ad:/(\bAD\b|광고|sponsored|스폰서|advertisement)/i,
+lure:/(당첨|축하합니다|무료|쿠폰|감염|바이러스|지금\s*(바로)?\s*(클릭|설치|다운)|설치하|다운로드|install|download|winner|virus)/i
+};
+const NAME={signup:'회원가입',adclose:'광고 닫기',login:'로그인 / 승인'};
+let intent=null,said=null,lastSpeech='',marks=[];
+const T=el=>(el.innerText||el.value||el.getAttribute('aria-label')||el.title||'').replace(/\s+/g,' ').trim();
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function labelEl(cb){if(cb.id){const l=document.querySelector('label[for="'+CSS.escape(cb.id)+'"]');if(l)return l}return cb.closest('label')||cb.parentElement}
+function mark(el,c){if(!el)return;el.style.outline='3px solid '+c;el.style.outlineOffset='2px';marks.push(el)}
+function clear(){marks.forEach(e=>{e.style.outline='';e.style.outlineOffset=''});marks=[]}
+host.__clear=clear;
+function scan(){
+const ok=e=>!host.contains(e);
+const cbs=[...scope.querySelectorAll('input[type=checkbox],[role=checkbox]')].filter(ok).map(el=>{const l=labelEl(el);return{el,l,t:(l?T(l):'').slice(0,140),on:el.checked||el.getAttribute('aria-checked')==='true'}});
+const clk=[...scope.querySelectorAll('a,button,[role=button],input[type=submit],input[type=button]')].filter(ok).map(el=>({el,t:(T(el)||'').slice(0,80),href:el.tagName==='A'?(el.getAttribute('href')||''):'',abs:el.href||''}));
+return{cbs,clk,text:(scope.innerText||'').slice(0,30000)}}
+function guess(s){if(R.login.test(s.text))return'login';if(s.cbs.some(c=>R.consent.test(c.t))||R.all.test(s.text))return'signup';if(R.ad.test(s.text)||s.clk.some(c=>R.close.test(c.t)))return'adclose';return'signup'}
+function analyze(s){
+const r={state:'unk',title:'확인 불가',explain:'',advice:'',ask:null,asks:[],mism:[],known:[],unknown:[],items:[]};
+clear();
+const cons=s.cbs.filter(c=>R.consent.test(c.t)||R.mkt.test(c.t)||R.third.test(c.t));
+const allEls=[...s.cbs.filter(c=>R.all.test(c.t)),...s.clk.filter(c=>R.all.test(c.t))];
+let opt=[],req=[],optOn=[];
+cons.forEach(c=>{if(R.all.test(c.t))return;if(R.opt.test(c.t)){opt.push(c);if(c.on)optOn.push(c)}else if(R.req.test(c.t))req.push(c)});
+if(!cons.length){s.text.split(/\n+/).forEach(l=>{if(!R.consent.test(l)||R.all.test(l))return;if(R.opt.test(l))opt.push({t:l.trim()});else if(R.req.test(l))req.push({t:l.trim()})})}
+const isLogin=R.login.test(s.text),isConsent=req.length+opt.length>0||allEls.length>0||R.all.test(s.text);
+const fakes=[],unclear=[];
+s.clk.forEach(c=>{if(!(R.close.test(c.t)||/close|닫기/i.test(c.el.getAttribute('aria-label')||'')))return;
+ if(c.href&&!/^(#|javascript:)/i.test(c.href)){let h='';try{h=new URL(c.abs).host}catch(e){}if(h&&h!==location.host)fakes.push({c,h});else unclear.push(c)}else unclear.push(c)});
+const lure=(s.text.match(R.lure)||[])[0];
+if(isConsent)r.asks.push('약관·개인정보 동의');
+if(optOn.length)r.asks.push('선택 동의 '+optOn.length+'개 체크됨');
+if(isLogin)r.asks.push('로그인 승인');
+if(R.secret.test(s.text))r.asks.push('비밀번호·인증번호 입력');
+if(fakes.length||unclear.length)r.asks.push('광고 속 닫기 버튼 누르기');
+if(!r.asks.length)r.asks.push('뚜렷한 동의·승인 요청을 찾지 못함');
+if(intent!=='login'&&isLogin)r.mism.push('로그인을 하려던 게 아닌데 화면은 로그인 승인을 요구합니다.');
+if(intent!=='signup'&&optOn.length)r.mism.push('가입하려던 게 아닌데 개인정보 선택 동의가 체크되어 있습니다.');
+if(intent==='signup'){
+ r.items=[...req.map(c=>({k:'필수',c:'#333',t:c.t,on:c.on})),...opt.map(c=>({k:'선택',c:'#ff5a1f',t:c.t,on:c.on}))];
+ opt.forEach(c=>mark(c.l,c.on?'#ff2d2d':'#ff9a1f'));allEls.forEach(c=>mark(c.l||c.el,'#ff2d2d'));
+ r.known.push('필수 '+req.length+'개, 선택 '+opt.length+'개'+(cons.length?' (체크된 선택 '+optOn.length+'개)':''));if(allEls.length)r.known.push('전체 동의 버튼 있음');
+ r.unknown.push('약관 원문 전체 내용','정보가 실제로 어디로 보내지는지');
+ const kinds=[...new Set(opt.map(c=>R.third.test(c.t)?'제3자 개인정보 제공':R.mkt.test(c.t)?'광고·마케팅 수신':'기타 선택 항목'))];
+ if(!isConsent){r.explain='이 화면에서 약관이나 동의 항목을 찾지 못했어요.';r.advice='동의 화면이 열린 상태에서 다시 분석해 주세요.'}
+ else if(optOn.length||(!cons.length&&(opt.length||allEls.length||R.all.test(s.text)))){r.state='warn';r.title='주의 필요';
+  r.explain=(optOn.length?'지금 회원가입에 꼭 필요하지 않은 선택 항목 '+optOn.length+'개('+[...new Set(optOn.map(c=>R.third.test(c.t)?'제3자 개인정보 제공':R.mkt.test(c.t)?'광고·마케팅 수신':'기타'))].join(', ')+')에 체크되어 있어요.':'‘전체 동의’를 누르면 가입에 필요 없는 선택 항목('+kinds.join(', ')+')에도 함께 동의하게 됩니다.')+' 회원가입에 필요한 것은 [필수] 항목뿐입니다.';
+  r.advice='선택 항목의 체크를 풀고 필수 항목만 확인해 동의하세요. 선택 항목을 거부해도 가입할 수 있어요.';
+  r.mism.push('나는 회원가입만 원하는데, 화면은 선택 동의('+kinds.join(', ')+')까지 받으려 합니다.')}
+ else{r.state='ok';r.title='충돌 없음';r.explain='현재 체크된 것은 회원가입에 필요한 항목뿐이에요.'+(opt.length?' 선택 항목 '+opt.length+'개는 체크되지 않았습니다.':'');r.advice=allEls.length?'‘전체 동의’ 버튼은 누르지 말고 이대로 진행하세요.':'필수 약관의 수집 항목과 보관 기간을 한 번 훑어보세요.'}
+}else if(intent==='adclose'){
+ fakes.forEach(f=>mark(f.c.el,'#ff2d2d'));unclear.forEach(c=>mark(c.el,'#ff9a1f'));
+ if(fakes.length){r.state='warn';r.title='주의 필요';r.explain='닫기(X)처럼 보이는 버튼이 실제로는 다른 사이트('+fakes.map(f=>f.h).join(', ')+')로 이동하는 링크예요. 누르면 광고가 닫히지 않고 그 사이트로 넘어갈 수 있습니다.';r.known.push('가짜 닫기 링크의 목적지: '+fakes.map(f=>f.h).join(', '));r.mism.push('나는 광고를 닫으려는데, 그 버튼은 외부 사이트로 이동합니다.')}
+ else if(unclear.length){r.explain='닫기 버튼처럼 보이는 요소가 있습니다. 그러나 이 버튼의 실제 동작은 사이트의 스크립트가 정하므로 화면만으로는 확인할 수 없습니다.';r.known.push('닫기처럼 보이는 요소 '+unclear.length+'개')}
+ else r.explain='닫기 버튼을 찾지 못했어요. 이미지로만 그려진 X일 수 있어 판단할 수 없습니다.';
+ if(lure){if(r.state!=='warn'){r.state='warn';r.title='주의 필요'}r.known.push('클릭 유도 문구: “'+lure+'”')}
+ r.unknown.push('스크립트로 동작하는 버튼의 실제 결과');r.advice='의심스러우면 광고 안 버튼을 누르지 말고, 브라우저의 탭 닫기(Ctrl+W)나 뒤로 가기로 직접 닫으세요.';
+}else{
+ if(!isLogin){r.explain='로그인 승인이나 인증 요청 문구를 찾지 못했어요.';r.advice='승인 화면이 열린 상태에서 다시 분석해 주세요.'}
+ else{r.known.push('로그인 승인 / 새 기기 인증 요청 문구');if(/알 수 없음|unknown/i.test(s.text))r.known.push('위치 또는 기기가 ‘알 수 없음’');r.unknown.push('요청이 실제로 어디서 왔는지','실제 공격인지 여부');
+  s.clk.filter(c=>/^(승인|허용|approve|allow|예|yes)/i.test(c.t)).forEach(c=>mark(c.el,'#ff9a1f'));
+  if(said===null){r.title='확인 필요';r.explain='화면이 로그인 승인을 요구하고 있어요. 이 요청을 직접 시작했는지에 따라 판단이 달라집니다.';r.ask='지금 직접 로그인을 요청하셨나요?';r.advice='답하기 전까지 승인 버튼을 누르지 마세요.'}
+  else if(!said){r.state='warn';r.title='주의 필요';r.explain='본인이 시작하지 않은 로그인 요청입니다. 누군가 내 비밀번호로 로그인하면서, 알림에 지쳐 승인을 누르기를 기다리고 있을 수 있어요(MFA 피로 공격).';r.advice='승인하지 말고 거부하세요. 공식 앱이나 사이트에 직접 들어가 비밀번호를 바꾸고 로그인 기록을 확인하세요.';r.mism.push('나는 로그인을 요청하지 않았는데, 화면은 승인을 요구합니다.')}
+  else{r.state='ok';r.title='충돌 없음';r.explain='직접 시작한 로그인과 승인 요청이 일치합니다.';r.advice='표시된 기기, 위치, 숫자 코드가 지금 내 것과 같은지 확인하고 승인하세요.'}}
+}
+if(r.mism.length&&r.state==='ok'){r.state='warn';r.title='주의 필요'}
+r.mism=[...new Set(r.mism)];return r}
+function speak(){try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(lastSpeech);u.lang='ko-KR';const v=S.getVoices().find(v=>/ko/i.test(v.lang));if(v)u.voice=v;S.speak(u)}catch(e){}}
+let step=0,lastHead='';
+function head(r){
+if(intent==='signup')return r.state==='warn'?(r.explain.startsWith('지금')?'선택 동의가 같이 체크돼 있어요':'전체 동의에 선택 항목이 섞여 있어요'):r.state==='ok'?'가입에 필요한 동의만 체크됐어요':'동의 항목을 찾지 못했어요';
+if(intent==='adclose')return r.mism.length?'이 X는 닫기가 아니라 외부 링크예요':r.state==='warn'?'클릭을 유도하는 광고예요':'진짜 닫기 버튼인지 확인할 수 없어요';
+return r.ask?'로그인 승인 요청이 왔어요':said===false?'요청하지 않은 로그인 승인이에요':r.state==='ok'?'직접 한 로그인과 일치해요':'로그인 요청을 찾지 못했어요'}
+function run(talk){
+const s=scan();if(!intent)intent=guess(s);const r=analyze(s);const h=head(r);
+if(h!==lastHead){step=0;talk=true}lastHead=h;
+const col={ok:'#17a34a',warn:'#ff5a1f',unk:'#6b6b6b'}[r.state];
+const li=a=>a.map(x=>'<li>'+E(x)+'</li>').join('');
+let body='',btns='';
+if(r.ask){body=`<p class="t">${E(r.ask)}</p><p class="s">승인 버튼은 아직 누르지 마세요.</p>`;btns='<button data-a="1">네, 제가 했어요</button><button class="pri" data-a="0">아니요</button>';lastSpeech='로그인 승인 요청이 왔어요. '+r.ask}
+else if(step===0){body=`<p class="t">${E(h)}</p>`;btns=(r.state==='ok'?'':'<button class="pri" data-n>왜요?</button>')+'<button data-n2>어떻게 하죠?</button>';lastSpeech=r.title+'. '+h}
+else if(step===1){body=`<div class="c"><div><i>내 의도</i>${E(NAME[intent])}</div><div><i>화면 요구</i>${E(r.asks.join(', '))}</div></div><p class="s">${E(r.explain)}</p>`;btns='<button class="pri" data-n>어떻게 하죠?</button>';lastSpeech=r.explain}
+else{body=`<p class="s"><b>권장 행동</b><br>${E(r.advice)}</p>${r.unknown.length?`<p class="u">화면만으로는 알 수 없는 것: ${E(r.unknown.join(', '))}</p>`:''}`;btns='<button data-b>처음으로</button>';lastSpeech='권장 행동. '+r.advice}
+sh.innerHTML=`<style>
+*{box-sizing:border-box}.p{font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;background:#fff;color:#111;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.4),0 0 0 3px #0b0b0b;overflow:hidden;border-left:8px solid ${col};animation:in .25s ease-out}
+@keyframes in{from{transform:translateY(12px);opacity:0}}@media(prefers-reduced-motion:reduce){.p{animation:none}}
+.h{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#b8f5d0;margin-bottom:8px}.h b{font:700 15px "Space Grotesk",system-ui,sans-serif;background:#0b0b0b;color:#b8f5d0;padding:2px 9px;border-radius:6px}.cl{display:inline-block;background:#0b0b0b;color:#b8f5d0;font:700 13px system-ui,sans-serif;padding:5px 10px;border-radius:8px;margin-bottom:8px}
+.st{background:${col};color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px}.h .sp{flex:1}
+.x,.i{border:0;background:none;color:#0b0b0b;font-size:13px;cursor:pointer;padding:4px;min-height:auto}.d{display:flex;gap:4px;padding:0 12px}.d span{height:3px;flex:1;background:#e5e5e5;border-radius:2px}.d span.on{background:${col}}
+.bd{padding:8px 12px 4px}.t{font-size:18px;font-weight:700;margin:0;line-height:1.35}.s{margin:0}.u{font-size:12px;color:#666;margin:6px 0 0}
+.c{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.c div{background:#f3f3f3;border-radius:8px;padding:6px 8px;font-weight:700;font-size:14px}.c i{display:block;font-style:normal;font-weight:400;font-size:11px;color:#666}
+.f{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 12px}.f button{font:700 14px system-ui,sans-serif;min-height:38px;padding:6px 12px;border:1.5px solid #111;background:#fff;color:#111;border-radius:8px;cursor:pointer}.f button.pri{background:#111;color:#fff}
+</style>${dock?'<div class="cl">↓ 이것이 BEFORE 알림이에요</div>':''}<div class="p" role="status"><div class="h"><b>BEFORE</b><span class="st">${E(r.title)}</span><span class="sp"></span><button class="i" data-s title="읽어 주기">🔊</button><button class="i" data-c title="의도 바꾸기">의도: ${E(NAME[intent])} ▾</button>${dock?'':'<button class="x" data-x title="닫기">✕</button>'}</div>
+${r.ask||r.state==='ok'&&step===0?'':`<div class="d">${[0,1,2].map(i=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div>`}
+<div class="bd">${body}</div><div class="f">${btns}</div></div>`;
+if(talk)speak()}
+sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-c')){const k=Object.keys(NAME);intent=k[(k.indexOf(intent)+1)%3];said=null;lastHead='';run(true)}
+ else if(b.dataset.a){said=b.dataset.a==='1';run(true)}
+ else if(b.hasAttribute('data-n')){step=Math.min(2,step+1);run(true)}
+ else if(b.hasAttribute('data-n2')){step=2;run(true)}
+ else if(b.hasAttribute('data-b')){step=0;run(true)}
+ else if(b.hasAttribute('data-s'))speak();
+ else if(b.hasAttribute('data-x')){clear();host.remove()}});
+let tm;const re=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(host.isConnected)run(false)},80)};
+scope.addEventListener('change',re,true);scope.addEventListener('click',e=>{if(!host.contains(e.target))re()},true);
+run(true);return host}
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const MOCK={
+A:['https://new-shop.example/join',`<div class="m-card"><h3>회원가입</h3><p>아래 약관에 동의해 주세요.</p>
+<label class="m-all"><input type="checkbox" id="mAll"> 전체 동의하기</label>
+<label><input type="checkbox" class="mc"> [필수] 서비스 이용약관 동의</label>
+<label><input type="checkbox" class="mc"> [필수] 개인정보 수집 및 이용 동의</label>
+<label><input type="checkbox" class="mc"> [선택] 광고 및 마케팅 정보 수신 동의 (SMS, 이메일)</label>
+<label><input type="checkbox" class="mc"> [선택] 제3자 개인정보 제공 동의</label>
+<button class="m-go">동의하고 가입하기</button></div>`],
+B:['https://daily-news.example/article',`<div class="m-card"><h3>오늘의 뉴스</h3><p>기사 본문이 여기에 이어집니다. 독자 여러분께 오늘의 소식을 전해 드립니다.</p>
+<div class="m-ad"><span class="m-adtag">AD 광고</span><a class="m-x" href="https://free-prize-claim.example/win" aria-label="닫기">✕</a>
+<b>축하합니다! 당첨되셨습니다</b><p>지금 바로 무료 쿠폰을 받으세요</p><a class="m-cta" href="https://free-prize-claim.example/coupon">쿠폰 받기</a></div>
+<p>기사 본문이 계속됩니다.</p></div>`],
+C:['https://account.example/security',`<div class="m-card m-mfa"><h3>로그인 승인 요청</h3><p>새로운 기기에서 로그인을 시도하고 있습니다.</p>
+<p>기기: Windows PC<br>위치: 알 수 없음<br>시간: 방금 전</p><p><b>본인이 맞습니까?</b></p>
+<div class="row"><button class="m-go">승인</button><button>거부</button></div></div>`]};
+const mock=$('#mock'),dock=$('#dock');
+function show(k){document.querySelectorAll('#mtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));
+$('#murl').textContent=MOCK[k][0];mock.innerHTML=MOCK[k][1];
+const all=$('#mAll');if(all)all.onchange=()=>mock.querySelectorAll('.mc').forEach(c=>c.checked=all.checked);
+try{beforeEngine(mock,dock)}catch(e){dock.textContent='패널을 띄우지 못했어요: '+e.message}}
+$('#mtabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.m)};
+mock.addEventListener('click',e=>{if(e.target.closest('a,.m-go'))e.preventDefault()});
+show('A');
+const bm=$('#bm');bm.href='javascript:'+encodeURIComponent('('+beforeEngine.toString()+')()');
+bm.onclick=e=>{e.preventDefault();$('#bmmsg').textContent='여기서 누르지 말고 북마크바로 끌어다 놓으세요.'};
+$('#bmcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bm.href);$('#bmmsg').textContent='복사했어요. 새 북마크의 URL 칸에 붙여넣으세요.'}catch(e){$('#bmmsg').textContent='복사가 막혔어요. 버튼을 북마크바로 끌어다 놓아 주세요.'}};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let intent='signup', lastSpeech='', pendingLogin=null;
+const INT={signup:'회원가입',adclose:'광고 닫기',login:'로그인 / 승인'};
+
+const DEMOS={
+A:{i:'signup',t:`회원가입
+[전체 동의하기] 약관 전체에 동의합니다
+[필수] 서비스 이용약관 동의
+[필수] 개인정보 수집 및 이용 동의
+[선택] 광고 및 마케팅 정보 수신 동의 (SMS, 이메일)
+[선택] 제3자 개인정보 제공 동의
+동의하고 가입하기`},
+B:{i:'adclose',t:`AD 광고
+축하합니다! 당첨되셨습니다
+지금 바로 무료 쿠폰 받기
+X
+닫기`},
+C:{i:'login',t:`로그인 승인 요청
+새로운 기기에서 로그인을 시도하고 있습니다
+위치: 알 수 없음  기기: Windows PC
+본인이 맞습니까?
+승인   거부`},
+D:{i:'signup',t:`회원가입
+[필수] 서비스 이용약관 동의
+[필수] 개인정보 수집 및 이용 동의
+가입하기`}
+};
+
+// ---------- rules ----------
+const R={
+all:/(전체\s*동의|모두\s*동의|전체동의|약관\s*전체|agree\s*(to\s*)?all|accept\s*all)/i,
+req:/(\[?\(?\s*필수\s*\)?\]?|required)/i,
+opt:/(\[?\(?\s*선택\s*\)?\]?|optional)/i,
+mkt:/(마케팅|광고|홍보|이벤트|혜택|프로모션|marketing|newsletter|SMS|푸시)/i,
+third:/(제\s*3\s*자|제삼자|third[\s-]*part|외부\s*제공|제휴사|파트너)/i,
+loc:/(위치\s*정보|위치기반|location)/i,
+consent:/(동의|agree|consent|약관)/i,
+login:/(로그인\s*(승인|요청|시도)|새로운?\s*기기|새\s*기기|인증\s*요청|본인이\s*맞|승인\s*하시|sign[\s-]*in\s*(request|attempt)|approve|new\s*device|MFA|2단계)/i,
+approve:/(승인|허용|approve|allow|yes|예)/i,
+secret:/(비밀번호|인증\s*번호|OTP|보안\s*코드|password|verification\s*code)/i,
+close:/(^\s*[xX×✕✖]\s*$|닫기|close|skip|건너뛰기)/im,
+ad:/(\bAD\b|광고|sponsored|스폰서)/i,
+lure:/(당첨|축하합니다|무료|쿠폰|감염|바이러스|경고|지금\s*(바로)?\s*(클릭|설치|다운)|설치|다운로드|install|download|winner|virus)/i,
+perm:/(카메라|마이크|연락처|사진|알림\s*허용|권한)/i
+};
+
+function lines(t){return t.split(/\n+/).map(s=>s.trim()).filter(Boolean)}
+
+function analyze(text){
+const L=lines(text), has=k=>R[k].test(text);
+const found=[]; // {tag,cls,txt}
+const screenAsks=[]; const known=[]; const unknown=[]; const mism=[];
+let state='unk', title='', explain='', advice='', ask=null;
+
+// classify consent lines
+let optCount=0, reqCount=0, allBtn=false, optMkt=false, optThird=false;
+L.forEach(l=>{
+ if(R.all.test(l)){allBtn=true;found.push({tag:'전체 동의',cls:'t-all',txt:l});return}
+ if(R.consent.test(l)||R.mkt.test(l)||R.third.test(l)){
+  if(R.opt.test(l)){optCount++; if(R.mkt.test(l))optMkt=true; if(R.third.test(l))optThird=true; found.push({tag:'선택',cls:'t-opt',txt:l})}
+  else if(R.req.test(l)){reqCount++; found.push({tag:'필수',cls:'t-req',txt:l})}
+  else if(R.mkt.test(l)||R.third.test(l)){found.push({tag:'확인 필요',cls:'t-info',txt:l})}
+ }
+});
+const isLogin=has('login'), isConsent=(optCount+reqCount)>0||allBtn, isAd=has('ad')||has('close');
+if(isConsent) screenAsks.push('약관·개인정보 동의');
+if(allBtn) screenAsks.push('전체 동의 버튼 선택');
+if(optMkt) screenAsks.push('광고·마케팅 수신 동의(선택)');
+if(optThird) screenAsks.push('제3자 개인정보 제공 동의(선택)');
+if(isLogin) screenAsks.push('로그인 승인');
+if(has('secret')) screenAsks.push('비밀번호·인증번호 입력');
+if(has('perm')) screenAsks.push('기기 권한 허용');
+if(isAd) screenAsks.push('광고 속 버튼 누르기');
+if(!screenAsks.length) screenAsks.push('화면 문구에서 요구를 찾지 못함');
+
+// cross-intent mismatch
+if(intent!=='login'&&isLogin) mism.push('로그인을 하려던 게 아닌데 화면은 로그인 승인을 요구합니다.');
+if(intent!=='signup'&&isConsent&&(optCount||allBtn)) mism.push('가입하려던 게 아닌데 화면은 개인정보 동의를 요구합니다.');
+if(has('secret')&&intent!=='login') mism.push('화면이 비밀번호나 인증번호 입력을 요구합니다.');
+
+if(!text.trim()){return null}
+
+if(intent==='signup'){
+ if(!isConsent){state='unk';title='확인 불가';explain='화면에서 약관이나 동의 항목을 찾지 못했어요. 글자가 잘 읽히지 않았을 수 있습니다.';advice='화면을 더 선명하게 다시 올리거나, 문구를 직접 붙여넣어 주세요.';unknown.push('동의 항목이 화면 밖에 있는지')}
+ else if(optCount||allBtn){
+  state='warn';title='주의 필요';
+  const parts=[];
+  if(optMkt)parts.push('광고·마케팅 수신');
+  if(optThird)parts.push('제3자에게 내 개인정보 제공');
+  explain=(allBtn?'‘전체 동의’를 누르면 ':'선택 항목에 체크하면 ')+'회원가입에 꼭 필요하지 않은 '+(parts.length?parts.join(', ')+' 같은 ':'')+'선택 항목에도 함께 동의하게 됩니다. 회원가입에 필요한 것은 [필수] 항목뿐입니다.';
+  advice='필수 항목만 하나씩 확인해 체크하고, 선택 항목은 원할 때만 동의하세요. 선택 항목을 거부해도 가입할 수 있어요.';
+  mism.push('나는 회원가입만 원하는데, 화면은 가입과 상관없는 선택 동의('+(parts.join(', ')||'선택 항목')+')까지 함께 받으려 합니다.');
+ } else {state='ok';title='충돌 없음';explain='화면에서 회원가입에 필요한 필수 동의 항목만 확인됐어요. 의도와 부딪히는 요청은 보이지 않습니다.';advice='필수 약관의 핵심 내용(수집 항목, 보관 기간)을 한 번 훑어보고 진행하세요.'}
+ known.push(`필수 항목 ${reqCount}개, 선택 항목 ${optCount}개`); if(allBtn)known.push('전체 동의 버튼이 있음');
+ unknown.push('약관 원문 전체 내용','실제로 어떤 정보가 어디로 보내지는지');
+}
+else if(intent==='adclose'){
+ known.push('닫기 버튼처럼 보이는 요소'+(has('close')?'가 있음':'를 찾지 못함')); if(has('ad'))known.push('광고 표시가 있음');
+ unknown.push('그 버튼이 실제로 무엇을 하는지','눌렀을 때 이동하는 주소');
+ if(has('lure')){state='warn';title='주의 필요';explain='광고 안에 ‘당첨’, ‘무료’, ‘설치’ 같은 클릭 유도 문구가 있어요. 광고 안의 X나 닫기 버튼은 진짜 닫기가 아닐 수 있습니다. 다만 화면만으로는 실제 동작이나 이동 목적지를 확인할 수 없어요.';
+  known.push('클릭 유도 문구: '+(text.match(R.lure)||[''])[0])}
+ else {state='unk';title='확인 불가';explain='화면에 닫기 버튼처럼 보이는 요소가 있습니다. 그러나 화면만으로는 실제 동작이나 이동 목적지를 확인할 수 없습니다.'}
+ advice='의심스럽다면 광고 안의 버튼을 누르지 말고, 브라우저의 탭 닫기(Ctrl+W)나 뒤로 가기로 직접 닫으세요.';
+}
+else { // login
+ if(!isLogin){state='unk';title='확인 불가';explain='화면에서 로그인 승인이나 인증 요청 문구를 찾지 못했어요.';advice='알림 화면을 다시 캡처하거나 문구를 붙여넣어 주세요.'}
+ else{
+  known.push('로그인 승인 또는 새 기기 인증 요청 문구'); if(/알 수 없음|unknown/i.test(text))known.push('위치 또는 기기가 ‘알 수 없음’으로 표시됨');
+  unknown.push('요청이 실제로 어디서 왔는지','실제 공격인지 여부');
+  if(pendingLogin===null){state='unk';title='확인 필요';explain='화면이 로그인 승인을 요구하고 있어요. 이 요청을 직접 시작했는지에 따라 판단이 달라집니다.';ask='지금 직접 로그인을 요청하셨나요?';advice='답하기 전까지 승인 버튼을 누르지 마세요.'}
+  else if(pendingLogin===false){state='warn';title='주의 필요';explain='본인이 시작하지 않은 로그인 요청입니다. 누군가 내 비밀번호로 로그인하려 하면서, 알림에 지쳐 승인 버튼을 누르기를 기다리고 있을 수 있어요(MFA 피로 공격).';advice='승인하지 말고 거부하세요. 그다음 공식 앱이나 사이트에 직접 들어가 비밀번호를 바꾸고 로그인 기록을 확인하세요.';mism.push('나는 로그인을 요청하지 않았는데, 화면은 로그인 승인을 요구합니다.')}
+  else {state='ok';title='충돌 없음';explain='직접 시작한 로그인과 화면의 승인 요청이 일치합니다.';advice='표시된 기기, 위치, 숫자 코드가 지금 내가 쓰는 것과 같은지 한 번 더 확인하고 승인하세요.'}
+ }
+}
+if(mism.length&&state==='ok'){state='warn';title='주의 필요'}
+return {state,title,explain,advice,ask,found,screenAsks,known,unknown,mism:[...new Set(mism)]};
+}
+
+function render(r){
+const o=$('#out');
+if(!r){o.innerHTML='<div class="empty">분석할 문구가 없어요. 화면을 올리거나 문구를 붙여넣어 주세요.</div>';return}
+const cls={ok:'v-ok',warn:'v-warn',unk:'v-unk'}[r.state];
+const sub={ok:'분석한 내용에서 의도와 부딪히는 요청이 없어요. 안전 인증은 아닙니다.',warn:'내 의도와 다른 동의·승인 요청이 있어요.',unk:'화면 정보만으로는 결과를 단정할 수 없어요.'}[r.state];
+o.innerHTML=`<div class="verdict ${cls}"><h3>${esc(r.title)}</h3><p>${esc(sub)}</p></div>
+${r.ask?`<div class="ask"><p>${esc(r.ask)}</p><div class="row"><button data-ans="1">네, 제가 했어요</button><button class="pri" data-ans="0">아니요, 안 했어요</button></div></div>`:''}
+<div class="cmp"><div><b>내 의도</b><strong>${esc(INT[intent])}</strong></div><div><b>화면이 요구하는 행동</b><ul>${r.screenAsks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>
+${r.mism.length?`<div class="mis"><b>불일치 발견</b><ul style="margin:4px 0 0;padding-left:18px">${r.mism.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
+<p style="font-size:17px;margin:0 0 12px">${esc(r.explain)}</p>
+<div class="advice">권장 행동: ${esc(r.advice)}</div>
+${r.found.length?`<h4 style="margin:16px 0 4px">화면에서 찾은 동의 항목</h4><ul class="items">${r.found.map(f=>`<li><span class="tag ${f.cls}">${esc(f.tag)}</span><span>${esc(f.txt)}</span></li>`).join('')}</ul>`:''}
+<div class="known"><div><h4>화면에서 확인한 것</h4><ul>${(r.known.length?r.known:['없음']).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div><div><h4>화면만으로는 알 수 없는 것</h4><ul>${(r.unknown.length?r.unknown:['없음']).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`;
+lastSpeech=`${r.title}. ${r.ask?r.ask+' ':''}${r.mism.length?'불일치가 있습니다. '+r.mism.join(' '):''} ${r.explain} 권장 행동. ${r.advice}`;
+if($('#auto').checked)speak();
+}
+
+function run(){render(analyze($('#txt').value))}
+
+// ---------- speech ----------
+function speak(){try{const s=window.speechSynthesis;if(!s||!lastSpeech)return;s.cancel();const u=new SpeechSynthesisUtterance(lastSpeech);u.lang='ko-KR';u.rate=1.05;const v=s.getVoices().find(v=>/ko/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}}
+$('#speak').onclick=speak;
+$('#stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+// ---------- intents & demos ----------
+function setIntent(i){intent=i;pendingLogin=null;document.querySelectorAll('#intents button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===i))}
+$('#intents').onclick=e=>{const b=e.target.closest('button');if(!b)return;setIntent(b.dataset.i);if($('#txt').value.trim())run()};
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const d=DEMOS[b.dataset.demo];setIntent(d.i);$('#txt').value=d.t;$('#preview').style.display='none';$('#ocrStatus').textContent='시연용 샘플 문구를 불러왔어요.';run()});
+$('#out').onclick=e=>{const b=e.target.closest('[data-ans]');if(!b)return;pendingLogin=b.dataset.ans==='1';run()};
+$('#run').onclick=()=>{pendingLogin=null;run()};
+$('#clear').onclick=()=>{$('#txt').value='';$('#preview').style.display='none';$('#ocrStatus').textContent='';pendingLogin=null;render(null)};
+
+// ---------- OCR ----------
+let worker=null;
+async function ocr(src){
+const st=$('#ocrStatus'),bar=$('#bar'),fill=bar.firstElementChild;
+const p=$('#preview');p.src=src;p.style.display='block';
+if(!window.Tesseract){st.textContent='OCR 엔진을 불러오지 못했어요. 화면 문구를 아래 칸에 직접 붙여넣어 주세요.';return}
+bar.style.display='block';fill.style.width='0';st.textContent='문자 인식 준비 중… (처음에는 한국어 모델을 내려받아 시간이 걸려요)';
+try{
+ if(!worker){worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>{if(m.progress!=null){fill.style.width=Math.round(m.progress*100)+'%';st.textContent=(m.status==='recognizing text'?'글자 읽는 중 ':'모델 준비 중 ')+Math.round(m.progress*100)+'%'}}})}
+ const {data}=await worker.recognize(src);
+ $('#txt').value=data.text.trim();st.textContent='문자 추출 완료. 잘못 읽힌 글자는 직접 고칠 수 있어요. 이미지는 저장하지 않았습니다.';fill.style.width='100%';pendingLogin=null;run();
+}catch(e){st.textContent='이 환경에서는 OCR을 실행하지 못했어요. 화면 문구를 아래 칸에 직접 붙여넣어 주세요.';bar.style.display='none'}
+}
+function readFile(f){if(!f||!/^image\//.test(f.type))return;const r=new FileReader();r.onload=()=>ocr(r.result);r.readAsDataURL(f)}
+$('#file').onchange=e=>readFile(e.target.files[0]);
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};
+dz.ondragleave=()=>dz.classList.remove('on');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');readFile(e.dataTransfer.files[0])};
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();readFile(it.getAsFile())}});
+
+// ---------- screen capture ----------
+$('#share').onclick=async()=>{
+const st=$('#ocrStatus');
+try{
+ const stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+ const v=document.createElement('video');v.srcObject=stream;v.muted=true;await v.play();
+ await new Promise(r=>setTimeout(r,400));
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ stream.getTracks().forEach(t=>t.stop());
+ ocr(c.toDataURL('image/png'));
+}catch(e){st.textContent='이 화면에서는 화면 공유가 막혀 있어요. 스크린샷을 찍어 이미지로 올리거나 Ctrl+V로 붙여넣어 주세요.'}
+};
+}
+</script>
+</body>
+</html>
